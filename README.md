@@ -4,7 +4,7 @@
 
 **The logarithm of the growth rate of the permutations that avoid 1324 is the maximum of a difference of two entropy rates over an explicit class of stationary random words.**
 
-Adam Benenson · [Paper (PDF)](paper/entropy-formula-1324.pdf) · [TeX source](paper/entropy-formula-1324.tex) · [How the library is checked](docs/verification.md) · [Citation](CITATION.cff) · [Apache 2.0](LICENSE)
+Adam Benenson · [Paper (PDF)](paper/entropy-formula-1324.pdf) · [TeX source](paper/entropy-formula-1324.tex) · [Paper on Zenodo](https://doi.org/10.5281/zenodo.25804284) · [How the library is checked](docs/verification.md) · [Citation](CITATION.cff) · [Apache 2.0](LICENSE)
 
 This repository has the paper and a proof of all its numbered results in Lean 4.
 
@@ -143,4 +143,4 @@ DigiCert and FreeTSA timestamped a list of SHA-256 digests of the release files 
 
 ## Citation and licence
 
-To cite the paper or the library, see [`CITATION.cff`](CITATION.cff). The licence is Apache 2.0, see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE).
+To cite the paper or the library, see [`CITATION.cff`](CITATION.cff). The [software archive](https://doi.org/10.5281/zenodo.25804196) has a DOI of its own. The licence is Apache 2.0, see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE).

@@ -9,6 +9,7 @@ authors: &authors
 version: "1.0.0"
 date-released: 2026-12-30
 repository-code: "https://github.com/abenenson/entropy-formula-1324"
+doi: "10.5281/zenodo.25804196"
 license: Apache-2.0
 keywords: ["1324-avoiding permutations", "pattern-avoiding permutations", "pattern avoidance", "Stanley-Wilf limit", "growth rate", "entropy rate", "enumerative combinatorics", "permutation patterns", "Lean 4", "formal verification"]
 preferred-citation:
@@ -16,3 +17,4 @@ preferred-citation:
   title: "An entropy formula for the growth rate of 1324-avoiding permutations"
   authors: *authors
   year: 2026
+  doi: "10.5281/zenodo.25804284"
