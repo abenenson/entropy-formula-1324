@@ -1,0 +1,6 @@
+An entropy formula for the growth rate of 1324-avoiding permutations
+Copyright 2026 Adam Benenson
+
+The counting definitions are imported from Growth1324.Statement in
+growth-1324 v1.1.0 (revision 2bda31c5da9eb33e6c78e1cf5153615bfd308cd4),
+distributed under the Apache License, Version 2.0.

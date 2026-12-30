@@ -1,0 +1,29 @@
+name = "EntropyFormula1324"
+description = "A Lean proof of an exact entropy formula for the growth rate of 1324-avoiding permutations"
+license = "Apache-2.0"
+keywords = ["combinatorics", "permutation patterns", "entropy"]
+defaultTargets = ["EntropyFormula1324", "Verify"]
+allowNonModules = true
+
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+
+[[require]]
+name = "Growth1324"
+git = "https://github.com/abenenson/growth-1324.git"
+rev = "2bda31c5da9eb33e6c78e1cf5153615bfd308cd4"
+
+[[lean_lib]]
+name = "EntropyFormula1324"
+roots = ["EntropyFormula1324"]
+
+[[lean_lib]]
+name = "Verify"
+
+[[lean_lib]]
+name = "Challenge"
