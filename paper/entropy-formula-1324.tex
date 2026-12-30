@@ -1,0 +1,2398 @@
+\def\ProofRepository{entropy-formula-1324}
+\def\ProofVersion{1.0.0}
+\def\ProofCommit{9e7deaff6c258fb6ca53a983673d237a67eb1fb3}
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.05in,top=1.0in,bottom=1.05in,headheight=22pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm}
+\usepackage[tt=false,type1=true]{libertine}
+\usepackage[varqu]{zi4}%
+\usepackage[libertine]{newtxmath}
+% Supply xdvipdfmx with Unicode values for the txexs glyphs used here.
+\newwrite\txexsmap
+\immediate\openout\txexsmap=\jobname-txexs.cmap
+\makeatletter
+\immediate\write\txexsmap{\@percentchar!PS-Adobe-3.0 Resource-CMap}
+\makeatother
+\immediate\write\txexsmap{%
+  /CIDInit /ProcSet findresource begin 12 dict begin begincmap
+  /CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def
+  /CMapName /txexs-UCS def /CMapType 2 def
+  1 begincodespacerange <00> <FF> endcodespacerange
+  10 beginbfchar
+  <00> <0028> <01> <0029> <12> <0028> <13> <0029> <28> <007B>
+  <62> <02C6> <B9> <222B> <CD> <2211> <D5> <2211> <D6> <220F>
+  endbfchar endcmap CMapName currentdict /CMap defineresource pop end end}
+\immediate\closeout\txexsmap
+\AtBeginDvi{\special{pdf:mapline txexs default txexs.pfb -u \jobname-txexs.cmap}}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage[tableposition=top,font=small,labelfont=bf,skip=0.45\baselineskip]{caption}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,decorations.pathreplacing,fit}
+
+\definecolor{ink}{HTML}{1B2430}
+\definecolor{accent}{HTML}{0E4D64}
+\definecolor{warm}{HTML}{914216}
+\definecolor{slate}{HTML}{475569}
+\definecolor{softbg}{HTML}{F5F7FA}
+\definecolor{rulegray}{HTML}{CBD5E1}
+
+\usepackage[colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent]{hyperref}
+\urlstyle{same}%
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+
+\titleformat{\section}{\large\bfseries\color{ink}\nobreak}{\thesection}{0.75em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{ink}\nobreak}{\thesubsection}{0.65em}{}
+\titleformat{\subsubsection}[runin]{\normalsize\bfseries\color{ink}}{\thesubsubsection}{0.5em}{}[.]
+\titlespacing*{\section}{0pt}{1.35\baselineskip plus 0.25\baselineskip minus 0.1\baselineskip}{0.45\baselineskip}
+\titlespacing*{\subsection}{0pt}{0.9\baselineskip plus 0.2\baselineskip minus 0.1\baselineskip}{0.315\baselineskip}
+\titleformat{\paragraph}[runin]{\normalfont\normalsize\bfseries}{\theparagraph}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{0.45\baselineskip plus 0.15\baselineskip minus 0.1\baselineskip}{0.6em}
+\setlength{\textfloatsep}{0.9\baselineskip plus 0.2\baselineskip minus 0.2\baselineskip}
+\setlength{\intextsep}{0.9\baselineskip plus 0.2\baselineskip minus 0.2\baselineskip}
+\setlength{\floatsep}{0.9\baselineskip plus 0.2\baselineskip minus 0.2\baselineskip}
+
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\interfootnotelinepenalty=10000
+
+\title{\mdseries\color{ink}\Title}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height \headrulewidth\hfill}}
+\fancyhead[L]{\footnotesize\color{slate}\textsc{\ShortTitle}}
+\fancyfoot[C]{\footnotesize\color{slate}\thepage}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \fancyfoot[C]{\footnotesize\color{slate}\thepage}%
+}
+
+\newtheoremstyle{stierthm}{0.45\baselineskip plus 0.1\baselineskip minus 0.05\baselineskip}{0.45\baselineskip plus 0.1\baselineskip minus 0.05\baselineskip}{\itshape}{}{\bfseries\color{ink}}{.}{0.55em}{%
+  \thmname{#1}\thmnumber{ #2}\thmnote{ \normalfont\textmd{(#3)}}}
+\newtheoremstyle{stierdef}{0.45\baselineskip plus 0.1\baselineskip minus 0.05\baselineskip}{0.45\baselineskip plus 0.1\baselineskip minus 0.05\baselineskip}{\normalfont}{}{\bfseries\color{ink}}{.}{0.55em}{%
+  \thmname{#1}\thmnumber{ #2}\thmnote{ \normalfont\textmd{(#3)}}}
+
+\theoremstyle{stierthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+% Allow a page break before a theorem statement and keep its lines together.
+\usepackage{etoolbox}
+\makeatletter
+\newcommand{\keepstatement}{\interlinepenalty=10000 \clubpenalty=10000 \widowpenalty=10000 \predisplaypenalty=10000 \postdisplaypenalty=10000 \@itempenalty=10000 \@beginparpenalty=10000 }
+\makeatother
+\AtBeginEnvironment{theorem}{\keepstatement}\AtBeginEnvironment{proposition}{\keepstatement}\AtBeginEnvironment{lemma}{\keepstatement}\AtBeginEnvironment{corollary}{\keepstatement}\AtBeginEnvironment{definition}{\keepstatement}
+\theoremstyle{stierdef}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\renewenvironment{abstract}{%
+  \begin{center}\begin{minipage}{0.92\linewidth}%
+  {\color{rulegray}\hrule height 0.5pt}\vspace{0.75em}%
+  \small\noindent\textbf{\color{ink}Abstract.}\hspace{0.4em}\ignorespaces
+}{%
+  \par\vspace{0.75em}{\color{rulegray}\hrule height 0.5pt}%
+  \end{minipage}\end{center}\vspace{0.6em}%
+}
+
+\setlist{itemsep=0.3em,topsep=0.45em,parsep=0pt}
+
+\makeatletter
+\newif\ifstierhere
+\newmarks\stiersection
+\newcommand{\stiermark}{%
+  \ifdim\@tempskipb=0.45\baselineskip
+    \marks\stiersection{\the\dimexpr1.35\stierpitch\relax}\nobreak
+  \fi}
+\newcommand{\stiertopsep}{%
+  \begingroup
+    \vbadness=\@M \vfuzz=\maxdimen
+    \setbox\z@=\copy\@outputbox
+    \setbox\tw@=\vsplit\z@ to\z@
+    %
+    \ifdim\wd\tw@=\z@ \setbox\tw@=\vsplit\z@ to\z@ \fi
+    \edef\stierfirst{\splitfirstmarks\stiersection}%
+    \ifx\stierfirst\@empty\else
+      \ifdim\stierfirst>\textfloatsep\textfloatsep=\stierfirst\relax\fi
+    \fi
+    \vskip\textfloatsep
+  \endgroup}
+\newskip\stierafter
+\newdimen\stierpitch
+\newskip\stierprior
+\newcommand{\stiersave}{\stierprior=\z@skip\ifvmode\stierprior=\lastskip\fi}
+\newcommand{\stierrestore}{%
+  \ifdim\stierprior>\z@\vskip-\stierprior\vskip\stierprior\fi}
+\newcommand{\stierpatcherror}{%
+  \PackageError{stier}{Incompatible spacing commands}{Check LaTeX and titlesec versions}}
+\newcommand{\stiergap}[1]{\addvspace{\dimexpr#1\relax}}
+\newcommand{\stierheadspace}[1]{%
+  \ifdim\lastskip=\z@
+    \nobreak\vskip-\stierafter\vskip\stierafter
+  \fi
+  \stiergap{#1}}
+\newcommand{\stierdisplayedge}{%
+  \ifvmode
+    \begingroup
+    \edef\stierlast{\the\lastskip}\edef\stierbelow{\the\belowdisplayskip}%
+    \ifx\stierlast\stierbelow
+      \vskip-\lastskip\vskip0.45\baselineskip
+    \fi
+    \endgroup
+  \fi}
+\newcommand{\stiercollapse}{%
+  %
+  \stierpitch=\baselineskip
+  \textfloatsep=\dimexpr\textfloatsep\relax
+  \floatsep=\dimexpr\floatsep\relax
+  \patchcmd{\ttls@section}{1.35\baselineskip}{1.35\stierpitch}{}{\stierpatcherror}%
+  \let\ttl@titlespace\stierheadspace
+  %
+  %
+  \patchcmd{\ttl@select}{\ttl@Hy@saveanchor}
+    {\ttl@Hy@saveanchor\ifx\ttl@Hy@saveanchor\@empty\else\ifvmode\nobreak\fi\fi}{}{\stierpatcherror}%
+  \pretocmd{\ttl@straight@ii}{\stierdisplayedge}{}{\stierpatcherror}%
+  \patchcmd{\ttl@straight@ii}{\addvspace}{\stiergap}{}{\stierpatcherror}%
+  \patchcmd{\@cflt}{\vskip\textfloatsep}{\stiertopsep}{}{\stierpatcherror}%
+  \patchcmd{\ttl@straight@ii}{\vspace}
+    {\stiermark\global\stierafter\@tempskipb\addvspace}{}{\stierpatcherror}%
+  %
+  %
+  %
+  %
+  \patchcmd{\@addtocurcol}{\vskip\intextsep\box}
+    {\stiergap{\intextsep}\box}{}{\stierpatcherror}%
+  \patchcmd{\@addtocurcol}
+    {\vskip\intextsep\ifnum\outputpenalty<-\@Mii\vskip-\parskip\fi}
+    {\ifnum\outputpenalty<-\@Mii\global\stierheretrue\else\vskip\intextsep\fi}
+    {}{\stierpatcherror}%
+  \pretocmd{\@no@pgbk}{\stiersave}{}{\stierpatcherror}%
+  \apptocmd{\@no@pgbk}{\stierrestore}{}{\stierpatcherror}%
+  \patchcmd{\end@float}{\@endfloatbox}{\@endfloatbox\stiersave}{}{\stierpatcherror}%
+  \apptocmd{\end@float}
+    {\ifstierhere\global\stierherefalse\stiergap{\intextsep}\else\stierrestore\fi}{}{\stierpatcherror}%
+  \@ifpackageloaded{longtable}{%
+    \LTpre=\intextsep \LTpost=\intextsep
+    \patchcmd{\LT@start}{\penalty\z@\vskip\LTpre}
+      {\addpenalty\z@\stiergap{\LTpre}}{}{\stierpatcherror}}{}%
+  %
+  \pretocmd{\@trivlist}{\stierdisplayedge}{}{\stierpatcherror}%
+  \pretocmd{\@endparenv}{\stierdisplayedge}{}{\stierpatcherror}%
+  \def\adjust@parskip@nobreak{\stierheadspace{\@topsep}}%
+  \patchcmd{\endabstract}{\vspace{0.6em}}{\addvspace{0.6em}}{}{\stierpatcherror}}
+\AtBeginDocument{\stiercollapse}
+\newcommand{\stierproofhead}{%
+  \stierdisplayedge
+  \begingroup
+    \belowdisplayskip=\belowdisplayshortskip
+    \stierdisplayedge
+  \endgroup
+  \stiergap{0.45\stierpitch}}
+\newcommand{\stiertablepenalty}{}
+\let\stiersmallskip\smallskip
+\AtBeginEnvironment{proof}{%
+  \def\@nbitem{\stierheadspace{\@topsep}}%
+  \def\stiertablepenalty{\addpenalty\@M}%
+  \partopsep\z@skip
+  \let\stierlist\trivlist
+  \def\trivlist{\topsep=0.45\baselineskip\let\trivlist\stierlist\trivlist}%
+  %
+  \let\stierenddisplay\]%
+  \protected\def\]{\stierenddisplay\@ifnextchar\textbf{\par\stierproofhead\noindent}{}}%
+  \let\stierbold\textbf
+  \protected\def\textbf{%
+    \ifvmode\if@inlabel\else
+      \stierproofhead%
+    \fi\fi\stierbold}%
+  \def\smallskip{\if@inlabel\else
+    \ifvmode\stierproofhead\else\stiersmallskip\fi
+  \fi}}
+\AfterEndEnvironment{abstract}{%
+  \renewenvironment{center}{\par\stiertablepenalty\if@nobreak\stierheadspace{\intextsep}\else\stiergap{\intextsep}\fi
+    \centering\ignorespaces}
+    {\par\nointerlineskip\stiertablepenalty\stiergap{\intextsep}}}
+\makeatother
+
+\renewcommand{\sectionmark}[1]{}
+\newcommand{\Title}{An entropy formula for the growth rate\\ of 1324-avoiding permutations}
+\newcommand{\ShortTitle}{An entropy formula for the growth rate of 1324-avoiding permutations}
+\hypersetup{pdflang={en},pdftitle={An entropy formula for the growth rate of 1324-avoiding permutations},pdfauthor={Adam Benenson}}
+\author{Adam Benenson\thanks{\raggedright\urlstyle{tt}\href{mailto:adam@adambenenson.com}{adam@adambenenson.com} \textperiodcentered{} Lean~4: \url{https://github.com/abenenson/entropy-formula-1324}, v1.0.0.}}
+\date{December 2026}
+\makeatletter
+\patchcmd{\@maketitle}{\vskip 2em}{\kern-12pt}{}{\stierpatcherror}
+\patchcmd{\@maketitle}{\par\vskip 1.5em}{\par\kern-0.7em}{}{\stierpatcherror}
+\makeatother
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+
+\usepackage{array}
+\usepackage{float}
+\usepackage{longtable}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\newcommand{\law}{\mathcal L}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\prob}{\mathbb P}
+\newcommand{\calC}{\mathcal C}
+\newcommand{\occ}{\operatorname{occ}}
+\newcommand{\given}{\mid}
+\newcommand{\score}{\Phi}
+
+\newcommand{\wdex}[1]{\ensuremath{\mathtt{#1}}}
+\newcommand{\expart}[1]{\paragraph{Example \textup{(#1)}.}}
+\newcommand{\len}[1]{\lvert #1\rvert}
+\raggedbottom
+
+\begin{document}
+\maketitle
+\begin{abstract}
+A $1324$-avoiding permutation splits into plane forests. Neighbouring
+forests interleave, and consecutive interleavings share a forest.
+Can we recover the growth rate $L$ from one endless random interleaving,
+legal throughout, if its two rows need only agree in law? We prove that we can.
+A stationary word with four equally likely letters records the rows
+as streams of opening and closing signs. Grouping gives each finite
+join a single reading and closing excludes crossings. When the streams agree in
+law in their own time, $\log L$ is the maximum of four times the
+entropy rate of the word less twice that of a row. Random cuts let
+us match row segments exactly at vanishing cost per vertex. We also
+recover $L$ as a limit of roots of spectral radii of finite matrices
+counting legal joins. For the counts $a_n$ we obtain
+$n\log L-\log a_n=O(n^{2/3}(1+\log n)^{1/3})$.
+These results give no numerical improvement on $11<L<12$.
+All numbered results are proved in Lean~4.
+\end{abstract}
+
+\section{Introduction}
+
+Up to symmetry, $1324$ is the only pattern of length four whose
+enumeration remains open. A permutation avoids it if no four entries
+in order have relative order $1324$. Thus $14253$ fails because of
+$1,4,2,5$. Write $a_n$ for the number of avoiders of length $n$,
+with $a_0=1$. Their growth rate $L=\lim_{n\to\infty}a_n^{1/n}$
+satisfies $11<L<12$~\cite{Growth}.
+
+Cut an avoider into cells. Each cell gives a plane forest, written as
+a \emph{row} of opening and closing signs. A \emph{join} interleaves
+two neighbouring rows. Consecutive joins must share the very same row.
+Can we replace this requirement by agreement in law?
+
+Writing $h$ for entropy rate, we prove
+\[
+                  \log L=\max_P\{4h(P)-2h(Q)\},
+\]
+where the maximum is over stationary word laws $P$ with four equally
+likely letters, passing both tests for a legal join (grouping and
+closing) and giving the two rows the same law $Q$ in their own time.
+Even then a window of two letters can show two opens more often in
+one row than in the other.
+
+\paragraph{Which pairs fit?}
+Cross out $1324$ from the $24$ arrangements of $1,2,3,4$.
+Choose two of the remaining arrangements, allowing repetitions.
+They fit if $1,2$ in the earlier one come in the same order as $3,4$
+in the later one. For instance $2314$ fits $1423$, since $2$ precedes
+$1$ and $4$ precedes $3$. How many of the $23^2$ pairs fit?
+
+Before the deletion each order occurred twelve times on either side.
+Deleting $1324$ costs one increasing order on each side, leaving
+$11^2+12^2=265$ pairs that fit. A uniform choice among these pairs
+gives the increasing order probability $121/265$. Yet in a single
+uniform arrangement the probability is $11/23$.
+
+To keep both arrangements uniform, draw the earlier one uniformly,
+then the later one uniformly among those that fit it. Each possible
+later arrangement with increasing order has eleven predecessors,
+each contributing $1/(23\cdot11)$ to its probability. For decreasing
+order the same calculation uses twelve. So the later arrangement is
+uniform too, and we can repeat the draw as often as we like.
+
+\paragraph{Why these two orders?}
+For another pair that fits, plot $(i,\pi_i)$ for $251634$ as in Figure~\ref{fig:plot}.
+The four leftmost points read $2314$ from left to right. Read the
+four lowest points downwards, ranking positions from the right, to get
+$1243$. The two readings share the circled points.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\tikzset{shared/.style={draw=warm,fill=warm!12,thick}}
+\foreach \x/\i in {0/1,3.45/2,6.9/3}{
+ \node[text=slate,font=\scriptsize] at (\x,3.3) {row $\i$};}
+\foreach \x in {0,6.9}{
+ \draw[ink,thick] (\x,2.82)--(\x,2.24);
+ \fill[ink] (\x,2.82) circle (2.4pt) (\x,2.24) circle (2.4pt);
+ \node at (\x,1.8) {$++--$};}
+\foreach \x in {3.14,3.76}{
+ \path[shared] (\x,2.82) circle (5.2pt);
+ \fill[ink] (\x,2.82) circle (2.4pt);}
+\node[text=warm] at (3.45,1.8) {$+-+-$};
+\foreach \x/\j in {0/2314,3.45/1243}{
+ \draw[slate] (\x,1.48)--(\x,1.2)--++(3.45,0)--++(0,.28);
+ \node at (\x+1.725,.71) {$\j$};}
+\node[fill=white,inner sep=1pt] at (1.725,1.2) {$\textcolor{warm}{Y}X\textcolor{warm}{Y}X$};
+\node[fill=white,inner sep=1pt] at (5.175,1.2) {$YY\textcolor{warm}{XX}$};
+\node[text=warm] at (3.45,.05) {one shared row};
+\begin{scope}[xshift=8.65cm,x=.54cm,y=.54cm]
+\draw[slate,thick] (.5,.5)--(6.5,.5)--(6.5,4.5)--(4.5,4.5)--(4.5,6.5)--(.5,6.5)--cycle;
+\draw[slate,thick] (.5,4.5)--(4.5,4.5)--(4.5,.5);
+\foreach \i/\v in {1/2,3/1}{\path[shared] (\i,\v) circle (5.2pt);}
+\foreach \i/\v in {1/2,2/5,3/1,4/6,5/3,6/4}{
+ \fill[ink] (\i,\v) circle (2.2pt);
+ \node[left,text=slate,font=\scriptsize] at (.37,\i) {$\i$};}
+\foreach \i/\v in {1/2,2/3,3/1,4/4}{\node at (\i,0) {$\v$};}
+\foreach \i/\v in {4/1,3/2,2/4,1/3}{\node at (7,\i) {$\v$};}
+\draw[warm,-{Stealth}] (.6,-.47)--(4.4,-.47);
+\draw[warm,-{Stealth}] (7.5,4.4)--(7.5,.6);
+\end{scope}
+\end{tikzpicture}
+\caption{One gridding of $251634$, different from the greedy one.
+The four lowest points have positions $6,5,1,3$ in descending order of
+value. Giving the rightmost position rank one yields $1243$.
+The circled roots supply their closes to one shuffle and their opens
+to the next.}\label{fig:plot}
+\end{figure}
+
+\subsection{One join}
+
+Read each cell of Figure~\ref{fig:plot} as a forest, writing $+$ on
+entering a vertex and $-$ on leaving it. A join shuffles the opens $X$
+of one row with the closes $Y$ of the next. The two shuffles in the
+figure read $YXYX$ and $YYXX$ (Section~\ref{sec:plots}).
+To record all signs, use $a,b$ for $+,-$ in the earlier row and $c,d$
+in the later one. Two forests of $m$ vertices each give $m$ copies
+of each letter, since every vertex opens and closes once. The mass
+$1/4$ fixes the scale. For each vertex added to the staircase there
+are four letters in the join and two signs in each row. This accounts
+for the factors $4$ and $2$.
+
+For a finite random variable $V$ with probabilities $p_v$ write
+$\HH(V)=-\sum_v p_v\log p_v$, with natural logarithms and $0\log0=0$.
+A uniform choice among $r$ possibilities has entropy $\log r$.
+For a stationary word of law $\mu$, let $h(\mu)$ be the limit of the
+entropy of its initial $n$ letters divided by $n$.
+
+\begin{definition}\label{def:admissible}
+Call a law $P$ on one-sided infinite words over $a,b,c,d$ \emph{admissible} if the following hold.
+\begin{description}[leftmargin=1.4em]
+\item[Stationarity and masses.] Deleting the initial letter preserves $P$ and each letter has probability $1/4$.
+\item[Grouping.] Almost surely every $b$ with a predecessor follows
+$a$ or $b$, and every $c$ is followed by $c$ or $d$.
+\item[Closing.] At each $a$ start two balances at $(1,0)$. Read on,
+adding one for an open and subtracting one for a close in its own row.
+Almost surely, at every start the later balance stays nonnegative
+until the earlier balance reaches zero, or forever if it never does.
+\item[Agreement.] For row $i$ condition on the initial letter belonging
+to that row. Keep it, delete all letters of the other row and read the
+signs. Call this law $Q_i$. Require $Q_1=Q_2$ and write $Q$ for both.
+\end{description}
+\end{definition}
+The word $\wdex{ccdabdab}$ from $1423$ passes both tests.
+In $\wdex{ccdadabb}$ from $1324$ closing fails at the first $a$,
+since the next $d$ takes the later balance to $-1$.
+
+Each row read as in Definition~\ref{def:admissible} is almost surely infinite
+and stationary (Lemma~\ref{lem:row}). We require no ergodicity and the
+rows need not split into finite forests.
+
+\begin{theorem}[Stationary words]\label{thm:stationary}
+The growth rate $L$ satisfies
+\[
+               \log L=\max_{P\ {\rm admissible}}\{4h(P)-2h(Q)\}.
+\]
+The maximum is attained.
+\end{theorem}
+
+We know no closed form for $L$, and this paper gives no numerical improvement on~\cite{Growth}.
+
+The finite construction behind the lower bound in Theorem~\ref{thm:stationary} also
+bounds the error for finite counts.
+For $\Delta_n=n\log L-\log a_n$, Corollary~\ref{cor:finite} gives
+\[
+ 0\le\Delta_n\le(3\log L+2\log4+6)n^{2/3}(1+\log n)^{1/3}
+ \qquad(n\ge1).
+\]
+Together with finite enumeration, Corollary~\ref{cor:root} determines $L$
+to any prescribed accuracy in principle, although the rate is too slow
+to give a useful numerical bound.
+Corollary~\ref{cor:matrix} also recovers $L$ as a limit of roots of
+spectral radii of finite matrices counting legal joins, with an explicit
+error bound.
+
+Wang and Zhong~\cite[Theorem~2]{WZ} proved
+\[
+ \liminf_{n\to\infty}\frac{\Delta_n}{\log n\log\log n}
+ \ge\frac1{2\log L}.
+\]
+Their Corollary~16 improves the constant.
+From the counts through length $50$, Conway, Guttmann and
+Zinn-Justin~\cite{CGZ} predicted $a_n\sim B L^n\mu_1^{\sqrt n}n^g$,
+which would make $\Delta_n$ of order $\sqrt n$.
+
+\paragraph{Why subtract a row?}
+In the conditional draw among the $23$ arrangements, one row is already
+known. Given that row, the entropy of the remaining choice is $\log11$
+or $\log12$. Its average is the entropy of the arrangement less the
+entropy of that row,
+\[
+          \frac{11\log11+12\log12}{23}
+          =\log23-\HH(11/23,12/23).
+\]
+Each arrangement adds two vertices to the staircase. Dividing by two
+therefore gives the entropy per added vertex.
+
+Now concatenate independent uniform draws from the $23$ encoded
+words, starting at a uniform position in the initial block. Each
+row has four signs per block, with the same two possible orders
+and the same probabilities. Thus the two sign streams agree in law.
+Example (c) shows that the score of this law is the conditional
+entropy above divided by two.
+
+\subsection{Why is agreement in law enough?}
+
+For the puzzle we could draw a join conditionally on the shared row.
+Can we do this with two copies of a window of $T$ letters, identifying
+the later row of one with the earlier row of the other?
+Even for the $23$ arrangements, in two steps we see $++$ in the
+earlier row at just six of the $184$ starts and in the later row at
+eleven (Example (d)). Agreement in law in each row's own time can fail in a common window.
+
+\paragraph{From a law to a chain.}
+Count starts of a given
+string of $s$ signs. Allow a reading that starts inside the window to
+finish outside it. Now the two expected counts agree, because every
+row letter starts a reading with law $Q$ and each row has mean length
+$T/2$ in the window. Cutting off the continuation loses at most the last
+$s-1$ starts on either side, even counting all strings together.
+
+Cut each projected row every $s$ signs with a uniform offset.
+Each surviving occurrence has probability $1/s$ of becoming a whole
+piece. The comparison of expected counts now tells us how much is
+missing at each word. For instance, to make up the shortfall at $++$,
+add pieces with just these two signs on the meeting row and nothing
+on the other row. Repeat this for every word, including the shorter ones.
+Adding pieces cannot decrease the total conditional entropy
+(Lemma~\ref{lem:join}). Now the two copies give exactly the same
+mass to each shared word, so the conditional draw works again.
+
+Repeat with two copies of the resulting chain. A cut can split many
+rows at once, but the next shortfall depends on just the two outer
+rows. Counting the resulting pieces, or \emph{partial traces}, will
+bound the~score~from~above.
+
+\paragraph{From a count to a law.}
+Cutting avoiders gives a lower bound on the number of partial traces.
+Group the traces by the numbers of pairs and unmatched signs in each
+row and draw uniformly from a largest class. Equal heights alone do
+not let us splice two pieces. The prefix $\wdex{ccda}$ of $1423$ and
+the suffix $\wdex{dabb}$ of $2314$ fit in height but give $1324$.
+Section~\ref{sec:complete} orders the pieces before reflection so that
+a crossing would order two unmatched opens one way in one half and
+the opposite way in the other. This leaves many choices for the next
+row and its join even given the preceding row.
+
+\paragraph{The integral formula.}
+Theorem~\ref{thm:integral} in Section~\ref{sec:integral} puts all these laws on the
+unit interval. Four functions give the probabilities of the preceding
+letter when the future is placed in dictionary order. Two more give
+the corresponding probabilities for a row sign. Two clocks record
+the positions in the sign streams as the full word advances. A ninth
+function enforces the closing test. This equivalent reformulation
+gives no further information about $L$. It expresses the score by two
+integrals, with no limit over block lengths.
+
+\subsection{Related work}
+
+\paragraph{Growth and enumeration.}
+The exponential bound of Marcus and Tardos~\cite{MT} and the limit
+argument of Arratia~\cite{Arr} give existence of $L$.
+Apart from $1324$ and its reversal $4231$, the equivalences summarized
+by Stankova and West~\cite{SW} reduce length four to $1342$ and $1234$.
+B\'ona~\cite{Bona97} enumerated the former and Gessel~\cite{Ges} the latter,
+for which Regev~\cite{Regev} gave the asymptotics
+(see also Stanley~\cite[Theorem~7]{Stan}).
+
+For $1324$, Atapour and Madras~\cite[Theorem 7.1]{AM} proved
+$a_{n+1}/a_n\to L$. For $321$ and $312$ they expressed exponential rates
+for plots meeting a relatively open region as suprema of functions
+of binary entropy~\cite[Theorems 1.2 and 4.1]{AM}. Conway, Guttmann and
+Zinn-Justin~\cite{CGZ} estimated $L$ near $11.60$.
+
+\paragraph{Exact descriptions.}
+Albert, Elder, Rechnitzer, Westcott and Zabrocki~\cite[Question 1]{AERWZ}
+asked whether the dominant eigenvalues of their automata for $4231$
+converge to $L$ as the number of slots grows. Corollary~\ref{cor:matrix}
+uses different matrices, indexed by forests of a fixed size. We do
+not treat their question here.
+Franklín~\cite{Fra} builds the permutations by inserting a new maximum
+and bounds growth rates from below by spectral radii of finite graphs.
+The bound for $1324$ depends on a conjecture.
+
+\begingroup\emergencystretch=1em Mansour and Nassau~\cite[Theorem 2.3]{MN} express the generating
+function through a sum over kernel shapes of length at least three.
+Theorem~\ref{thm:stationary} describes the growth rate directly, without the \mbox{generating function}.\par\endgroup
+
+\begingroup\interlinepenalty=10000
+Wang and Zhong~\cite{WZ} proved that the generating function is not
+D-finite, building on work of Bell and Mishna~\cite[Corollary 3.3]{BM}.\par\endgroup
+
+\paragraph{Staircases.}
+Albert, Pantone and Vatter~\cite{APV} used staircases with conditions
+on individual cells to determine the growth rate of a merge when
+each class is sum closed or skew closed.
+Bevan~\cite{Grid} proved that the growth rate of a monotone grid
+class is the square of the spectral radius of its row-column graph.
+
+For $1324$ we must also restrict how neighbouring cells interleave.
+Claesson, Jel\'inek and Steingr\'imsson~\cite{CJS} coloured the points
+so that one colour avoids $213$ and the other $132$. Bevan~\cite{Bev}
+interleaved alternating trees in a subclass. Bevan, Brignall, Elvey
+Price and Pantone~\cite{BBEP} gave the staircase for the whole class
+and counted neighbouring pairs of cells. Section~\ref{sec:complete} uses
+two of their devices in a wider setting, folding the staircase with a
+binary word and joining a piece to a half-turn of
+another~\cite[Theorem 4.1 and Proposition 3.6]{BBEP}. Norton~\cite{Nor} studied
+the two interleavings at a connecting cell. Gu~\cite{Gu} gave the
+forest form of the crossing rule and recovery at fixed sizes.
+We use this staircase in Gu's forest form, as in our earlier paper~\cite{Growth}.
+Wang and Zhong~\cite[Section~2]{WZ} merge the contours of all the
+forests into one word. For two neighbouring cells, their Lemmas 6 and 7
+correspond to our grouping and closing rules. In Section~\ref{sec:complete},
+removing and restoring unmatched signs corresponds to their Lemma 11,
+and the independent draws with a reflection and comparison of ranks
+to their Lemma 9.
+Our earlier upper bound~\cite{Growth} used a weighted sum over nonempty
+successor forests, counting only legal shuffles ending in $X$.
+Stopping contributed a separate term. Here we ask how much
+choice remains in a join given one forest.
+
+\paragraph{Entropy and joinings.}
+Kenyon, Kr\'al', Radin and Winkler~\cite{KKRW} maximize permuton
+entropy at fixed pattern densities, using counts relative to $n!$,
+so the corresponding rate $n^{-1}\log(a_n/n!)$ tends to $-\infty$
+here while $n^{-1}\log a_n$ tends to $\log L$.
+As with entropy relative to a factor~\cite{EntropyText}, we ask how
+much uncertainty remains after observing a row. Deletion changes the
+clock, so the row contributes $h(Q)/2$ per letter of the word and the
+remaining rate is one quarter of our score (Lemma~\ref{lem:max}).
+We require that the rows agree in law in their own time. Drawing
+the two sides independently given a common row is the construction
+of a relatively independent joining~\cite{JoiningText}.
+
+\paragraph{Plan.}
+Sections~\ref{sec:plots} and~\ref{sec:cost} give the encoding and attainment.
+One count of partial traces gives both inequalities in
+Sections~\ref{sec:complete} and~\ref{sec:match}.
+Section~\ref{sec:integral} transfers the scores to the interval.
+
+\section{From plots to words}\label{sec:plots}
+
+The circled points in Figure~\ref{fig:plot} occur in both readings.
+One reading needs their order by position, the other their order by value.
+What must we keep of a cell to supply both orders for any number of points?
+A single binary word suffices.
+
+\subsection*{Two orders on a cell}
+
+A \emph{plane forest} is an ordered list of rooted trees with ordered children.
+Visit the trees and the children in the given order. Write $+$ on entering
+a vertex and $-$ on leaving it. This \emph{contour} lists the vertices twice,
+in preorder at the opens and in postorder at the closes.
+
+A word is a contour precisely when its height, the number of opens less the
+number of closes, is nonnegative at every prefix and zero at the end.
+Such a word is called a Dyck word. On an open create a last child of
+the vertex on top of the stack, or a new root if the stack is empty.
+Push the new vertex. On a close pop the stack. This recovers the forest,
+including the empty forest.
+
+A \emph{row} is the sequence of signs for one cell. For a whole forest
+it is a contour, for a cut it may be any finite sign word, and in
+Theorem~\ref{thm:stationary} we read an infinite stream of signs. A \emph{join} shuffles the opens $X$ of one row with the
+closes $Y$ of the next, preserving the order of each kind. We identify
+occurrences by rank. For example the third $Y$ denotes the third close
+of the second row. The ends are free, so we prescribe neither the initial
+nor the final symbol.
+
+A \emph{crossing} consists of four occurrences in the shuffle, in order,
+\[
+ \begin{array}{c@{\qquad}cccc}
+ \text{occurrence}&p&u&q&v\\
+ \text{type}&Y&X&Y&X
+ \end{array}
+\]
+such that $p$ closes a strict descendant of the vertex closed by $q$,
+and $v$ opens a strict descendant of the vertex opened by $u$.
+A join is \emph{legal} if it has no crossing.
+
+We will sometimes cut through a contour. To include these cuts, a
+\emph{trace} records $D\ge1$ binary row words and $D-1$ shuffles.
+The row words may be arbitrary. In shuffle $i$ the number of $X$'s
+must equal the number of opens in row $i$, and the number of $Y$'s
+the number of closes in row $i+1$. A trace is \emph{complete} if
+the rows are Dyck words and all joins are legal. Its \emph{profile}
+lists the vertex counts in order. For example, Figure~\ref{fig:plot}
+gives the trace with rows $++--,+-+-,++--$ and shuffles $YXYX,YYXX$.
+
+We use the staircase of Bevan, Brignall, Elvey Price and Pantone~\cite{BBEP}
+in the forest description of Gu~\cite{Gu}, with the conventions
+of~\cite[Section 2]{Growth}. We give the details that explain the two
+strict comparisons.
+
+\begin{proposition}[Reading a staircase]\label{pr:plot}
+At a fixed profile of sum $n$, complete traces correspond to griddings of
+$1324$-avoiders in a staircase stepping down, right, down, right and so on,
+with odd cells avoiding $213$ and even cells avoiding $132$.
+Forgetting the grid is injective at that profile. In particular there are
+at most $a_n$~such~traces.
+\end{proposition}
+\begin{proof}
+Draw positions to the right and values upwards. In an odd cell the points
+strictly southwest of any point form a chain in the coordinatewise order,
+since two incomparable predecessors would make a $213$ with that point.
+Take the greatest predecessor as parent whenever one exists, so that
+the ancestors are exactly the southwest predecessors.
+
+Between a vertex and a descendant in position, a lower point would give
+a $213$ and a higher point is itself a descendant. Hence subtrees occupy
+intervals, and ordering roots and siblings by position puts incomparable
+subtrees in decreasing order of value. Thus position reads preorder
+and decreasing value reads postorder. Conversely these traversals make
+increasing pairs precisely ancestor--descendant pairs, so the southwest
+predecessors form chains. A half-turn gives the even cell. Reversing the lists of roots and
+children interchanges the traversals, so position now reads postorder
+and decreasing value reads~preorder.
+
+The shuffle specifies position order in a shared column and decreasing
+value order in a shared horizontal strip. Reading the columns
+from left to right and the strips from top to bottom therefore gives both
+orders on all points. Conversely take the prescribed numbers of highest
+and leftmost points alternately from the remaining plot. This recovers the
+cells and hence every shuffle, even when some sizes are zero.
+
+It remains to check avoidance. The extreme points of a $1324$ are its
+leftmost and rightmost points. Non-neighbouring cells are in northwest
+to southeast order, so the rectangle between these points lies in a single
+cell or in a pair sharing a strip. One cell cannot contain the pattern.
+In a column, one point below leaves a $213$ above, and one above leaves
+a $132$ below. With two in each, position order reads lower, upper, lower,
+upper. In a horizontal strip one point on the left leaves a $213$ on the
+right, and one on the right leaves a $132$ on the left. With two in each,
+decreasing value reads positions $4,2,3,1$, hence right, left, right, left.
+Both orders read $YXYX$, with the increasing pairs within cells giving
+the two strict comparisons in a crossing. Conversely a crossing gives
+these four points in the required order.
+\end{proof}
+
+\expart{a}
+At profile $(2,2)$ each forest is either a tree $\uparrow$ with contour
+$++--$ or two roots $\downarrow$ with contour $+-+-$.
+Only two trees can give both strict comparisons, and of their six shuffles
+only $YXYX$ crosses. With the earlier forest indexing the rows, the
+numbers of legal choices are therefore
+\[
+ \begin{array}{c|cc}
+ &\uparrow&\downarrow\\\hline
+ \uparrow&5&6\\
+ \downarrow&6&6
+ \end{array}
+\]
+At profile $(2,2,2)$ the cells of $251634$ have types
+$\uparrow,\downarrow,\uparrow$. The first shuffle $YXYX$ gives $2314$.
+The second, $YYXX$, is always legal. Replacing it by $YXYX$ gives $1423$.
+Both readings of $YXYX$ are legal since the middle forest supplies
+neither a descendant close to the first nor a descendant open to the second.
+
+\begin{proposition}[Greedy cuts and growth]\label{pr:growth}
+Every nonempty avoider admits a staircase with positive sizes and every
+join beginning in $X$. Moreover
+\[
+ L=\lim_{n\to\infty}a_n^{1/n}=\sup_{n\ge1}a_n^{1/n}<\infty,
+ \qquad a_n\le L^n\quad(n\ge0).
+\]
+\end{proposition}
+\begin{proof}
+Take alternately the largest top slice avoiding $213$ and the largest
+left slice avoiding $132$ in the remaining plot
+(compare~\cite[Proposition 2.1]{BBEP}). Each cut takes at least
+one point. We check why it takes the point that starts the next join.
+
+If a top cut leaves points, the next lower point $q$ makes a $213$ of
+the form $x,q,z$ with two selected points. Consider the leftmost point
+of the plot just before this cut. It cannot be $q$, since $x$ precedes
+$q$. The cut takes it because a point lower than $q$ in that position would
+precede and lie below the whole triple, making $1324$. At a left cut the next
+excluded point ends a $132$, so a missed highest point would follow and
+lie above that triple. Hence the left cut takes the highest point.
+
+These same triples separate non-neighbours. After top then left,
+the next excluded point ends a $132$ with two points of the left
+slice, all three below the top slice. Any top point farther right
+would complete a $1324$. After left then top, a point of the left
+slice below the highest still excluded point would precede the $213$
+and make $1324$. Thus the slices form a staircase. Its joins start in
+$X$, a restriction absent from Example (a).
+
+For fixed sizes the rows and shuffles together use at most $4n$ bits.
+There are $2^{n-1}$ positive compositions for $n\ge1$, giving an exponential
+bound. Placing one avoider above and to the left of another preserves avoidance,
+since an occurrence using both would start above its last entry.
+The two sizes recover the inputs, so $a_{m+n}\ge a_ma_n$.
+Superadditivity of $\log a_n$ gives the limit and supremum, and $a_0=1$.
+\end{proof}
+
+\subsection*{What survives a cut}
+
+Use the letters of Definition~\ref{def:admissible}, $a,b$ for the open and
+close of the earlier row and $c,d$ for those of the later row.
+To \emph{expand} the shuffle, replace
+each $X$ by its $a$ followed by the whole run of $b$'s immediately after
+it in its row. Replace each $Y$ by its $d$ preceded by the whole run of
+$c$'s immediately before it in its row. The restrictions on the order
+of these letters matter even for two vertices.
+
+\begingroup\interlinepenalty=10000
+Grouping forbids a change of row just before a $b$ or just after a $c$.
+Hence in a finite word each run of $b$'s follows an $a$ unless it starts
+the word, and each run of $c$'s precedes a $d$ unless it ends the word.
+In a forest a negative later balance means
+that a vertex opened before the starting $a$ has closed while that
+$a$ is still open (compare~\cite[Lemmas 6 and 7]{WZ}).
+On a finite word check grouping only on adjacent pairs.
+Stop each closing scan at the
+return to zero in the earlier row or at the end of the word. On an
+infinite word a scan that never stops must pass at every finite step.\par
+\endgroup
+
+\expart{b}
+The expansion of the two readings in Example (a) can be compared
+with the excluded shuffle of two trees.
+\begingroup\setlength{\abovedisplayshortskip}{6pt}
+\[
+\begin{array}{c|cccc}
+ &Y&X&Y&X\\ \hline
+2314&cd&a&cd&abb\\
+1423&ccd&ab&d&ab\\
+1324&ccd&a&d&abb
+\end{array}
+\]
+\endgroup
+Moving the initial $b$ of $\wdex{ccdabdab}$ past the next $d$ gives
+$\wdex{ccdadbab}$. Both readings of $1423$ retain the same rows and
+shuffle. In the altered reading an $a$ is still open when the next $d$
+closes a vertex opened before it. The closing test sounds a false
+alarm because the move broke grouping. In the expansion of $1324$
+that $a$ really must wait, since its child has yet to open.
+
+At profile $(1,1)$ the plot $21$ gives $XY$ and expands to $\wdex{abcd}$.
+The readings $\wdex{acdb}$ and $\wdex{cabd}$ have the same data and pass
+the closing test. One breaks the rule into $b$, the other the rule out of $c$.
+Grouping picks out a single word for each join.
+
+To test a trace after a cut, match each row by stack as before. Leave a
+close unmatched when the stack is empty. Opens still on the stack at the
+end are unmatched too. A matched pair strictly inside another represents
+a strict descendant. For each $X$ before a $Y$ in a shuffle, forbid the
+following two conditions from holding together.
+\begin{itemize}[leftmargin=1.5em]
+\item The $X$ is unmatched or has a descendant open after the $Y$.
+\item The $Y$ is unmatched or has a descendant close before the $X$.
+\end{itemize}
+Call a trace satisfying this test a \emph{partial trace}. With Dyck rows
+this is precisely completeness. A \emph{witness} is an order of all the
+row letters that gives the trace and passes both word tests on restriction
+to each pair of adjacent rows.
+
+\begin{lemma}[Reading and recovery]\allowbreak\leavevmode\label{lem:read}%
+An expanded join of Dyck rows passes both tests exactly when it is legal.
+Concatenations of legal expansions pass both tests.\par\nobreak
+
+Grouping alone suffices to recover a finite word from its two rows
+and the shuffle of its $a$'s and $d$'s. Closing alone ensures that
+every contiguous factor gives a partial trace.\par\nobreak
+
+Every complete trace has a witness, and every interval of a witness
+gives a witnessed partial trace.
+\end{lemma}
+\begin{proof}
+The closing test fails exactly when there is an $a$ and a later $d$ which are both
+unmatched in the segment from that $a$ through that $d$. Indeed when the
+second balance drops below zero it does so at such a $d$. Conversely an unmatched
+$d$ implies a drop by then, while the $a$ has stayed open.
+
+A complete expansion groups two entire Dyck rows, whether or not the
+shuffle is legal. In such an expansion the mate of this $a$ comes after
+the $d$. It
+belongs to an $X$-group starting after the $d$, since no group straddles
+a letter of the other row. That group's open lies strictly inside
+the pair of the $a$. Likewise the mate of the $d$ precedes the $a$,
+and its $Y$-group ends before the $a$ with a strict descendant close.
+These are the two witnesses for a crossing. Conversely the middle $X,Y$
+of a crossing remain unmatched between them, by the two descendant
+comparisons.
+
+Grouping holds within each expansion by construction. A nonempty expansion
+starts with $a$ or $c$ and ends with $b$ or $d$, since the initial close
+of a Dyck row has opens before it and its final open has closes after it.
+Thus grouping holds across seams, and each scan finishes within its block.
+
+For recovery assume only grouping. Initial $b$'s in the earlier row
+must start the whole word and terminal $c$'s in the later row must
+end it. Grouping attaches every other run to its $a$ or $d$. The
+shuffle orders these groups, even if one row is empty.
+
+Now assume only closing. A contiguous factor still passes this test,
+since any failed scan would already fail in the original word.
+If the partial test failed at an $X,Y$ in the factor, their $a,d$
+would both be unmatched between them. For a matched endpoint the
+specified descendant forces its mate outside that segment. This
+contradicts closing.
+
+For a complete trace the legal expansions pass both tests. To realize
+their orders simultaneously, insert each new row in its prescribed gaps
+among the letters of the preceding row. These include both end gaps,
+or just one gap for an empty row. This preserves every earlier pair
+order and gives a witness.
+
+An interval of any witness projects to intervals of the pair orders.
+Grouping persists because it tests adjacent letters. Closing persists
+as above and gives the partial test on each pair. Thus the interval
+itself witnesses the partial trace.
+\end{proof}
+
+Exchanging adjacent $\wdex{bc}$ for $\wdex{cb}$ changes neither row
+nor the shuffle of $a$'s and $d$'s. Without grouping, one trace could
+therefore have several readings, as in Example (b), and the recovery
+used in Section~\ref{sec:match} would fail.
+
+\section{The cost of a row}\label{sec:cost}
+
+When two joins share a row, we can condition on the whole row if the
+joins are finite. A time window in a stationary word shows only part
+of that row, so we need its entropy including the random length.
+
+For a stationary word of law $\mu$ on a finite alphabet, let $H_s$ be
+the entropy of its initial $s$ letters. The reverse chain rule gives
+\[
+ h(\mu)=\lim_{s\to\infty}H_s/s
+       =\HH_\mu(X_0\given X_1,X_2,\ldots).
+\]
+Indeed $H_s/s$ averages the conditional entropies given successively
+$0,\ldots,s-1$ future letters. The conditional probabilities converge
+by bounded martingale convergence. Entropy is continuous and bounded
+on the finite simplex.
+
+We will use the coding inequality $\HH(V)\le\EE[-\log w(V)]$ for
+nonnegative weights of sum at most one, positive on the support.
+It follows by normalizing the weights and applying nonnegativity of
+relative entropy. The same argument works for each conditional law.
+
+\subsection*{Where a row starts}
+
+As in Theorem~\ref{thm:stationary} let $P$ be stationary with uniform letter masses and
+write $Q_i$ for the sign law read from an initial letter of row $i$.
+Here the two laws need not agree.
+\par\nopagebreak
+A given row might never occur. For example, choose with equal probabilities
+between repeating $ab$ and repeating $cd$, each with a uniform starting
+phase. Almost surely each row is absent or visited infinitely often.
+The events of a last visit at time $j$ are disjoint and equiprobable
+by stationarity, so each has probability zero.
+
+Write $Z_T$ for the initial $T$ letters. Its two projections $A_T,C_T$
+retain their lengths and forget their positions. For a finite sign word
+$V$, let $\occ_s(V)$ count all overlapping occurrences of each sign word
+of length $s$. Denote the initial $s$-letter distribution of $Q_i$ by
+$Q_i^{(s)}$.
+
+The factor $1/2$ below is the probability of a visit to the row,
+as in Abramov's entropy formula for an induced transformation~\cite{Abr}.
+Here we keep only the signs seen at those visits.
+
+\begin{lemma}[Reading a row]\label{lem:row}
+Let $P$ be stationary with uniform letter masses.
+\textup{(a)} For either row $i$ and its projection $V_T$, the law $Q_i$ is stationary
+and its finite word probabilities depend continuously on $P$.
+For $T,s\ge1$,
+\[
+ \EE\occ_s(V_T)=\tfrac T2 Q_i^{(s)}-e,\qquad
+ e\ge0,\qquad \norm e_1\le s-1.
+\]
+\textup{(b)} For $H_s=\HH(Q_i^{(s)})$ and $T,s\ge1$,
+\[
+ \tfrac T2 h(Q_i)\le \HH(V_T)\le\log(T+1)+2s\log2+\tfrac{T}{2s}H_s .
+\]
+Hence $\HH(V_T)/T\to h(Q_i)/2$.
+\end{lemma}
+\begin{proof}
+\textbf{(a) Count starts before cutting off the future.}
+At each visit to row $i$ during the $T$ steps read $s$ signs, continuing
+beyond time $T$ if needed. Stationarity gives the main term in the
+display. Restricting to the window loses at most the last $s-1$ starts.
+This proves the formula. After multiplication by $2/T$ these finite-block
+expectations approximate each cylinder probability uniformly in $P$,
+which proves continuity.
+
+If we begin reading one visit later at each of the same starts, we lose
+the initial reading and gain one at the end, provided there was a visit.
+Thus the count for any word changes by at most one. Dividing the expected
+counts by $T/2$ gives its probabilities under $Q_i$ and its shift, which
+must agree as $T$ grows.
+
+\textbf{(b) An upper bound by cutting one projection.}
+Give the length of $V_T$ uniform weight among
+$0,\ldots,T$. Split it at gaps in a fixed residue class modulo $s$.
+Use fair bits for the short ends and weights $Q_i^{(s)}$ for full pieces.
+The given length fixes all the breaks. By the occurrence formula a word of
+zero weight occurs with probability zero. Average the coding bound over
+the $s$ offsets. Each internal occurrence is used once, including one
+starting or ending at an endpoint. By (a) their mean cost after averaging
+is at most $TH_s/(2s)$.
+
+\textbf{A lower bound by reading across many projections.}
+We will describe a typical window of $s$ signs by the projected blocks
+it meets. Fix $T,s$ and concatenate the projections of $N$ successive $T$-blocks.
+Pool the $s$-windows of the concatenation by expected counts,
+including windows across block boundaries. The total weight
+$Z$ lies between $NT/2-(s-1)$ and $NT/2$. Divide by $Z$ for large $N$.
+The occurrence formula at length $NT$ shows that the resulting law
+tends to $Q_i^{(s)}$.
+
+To describe a window, give its offset in the projected block where it
+starts, then list the nonempty projected blocks it meets, including
+both end blocks in full. This determines the window even when
+empty blocks separate the listed ones. For a list $w_1,\ldots,w_j$ give
+the description weight
+\[
+                 \frac1{Ts}\prod_{\ell=1}^j\prob\{V_T=w_\ell\}.
+\]
+There are at most $T$ offsets and $1\le j\le s$, so the weights sum to
+at most one. Pool the descriptions with the same expected counts and
+the same divisor $Z$. Their entropy bounds the window entropy from above.
+
+A projected block $w$ of length $l>0$ meets at most $l+s-1$ windows.
+Each charges it $-\log\prob\{V_T=w\}\ge0$, so we may replace $l$ by
+$T$ before averaging. The expected charge per block is therefore at
+most $(T+s-1)\HH(V_T)$. Summing over blocks and dividing by the
+expected number $Z$ of windows gives the coding bound for the pooled law,
+\[
+                 \log(Ts)+(T+s-1)N\HH(V_T)/Z .
+\]
+Let $N$ grow, then divide by $s$ and let $s$ grow. This gives
+$(T/2)h(Q_i)\le\HH(V_T)$. For the upper bound divide by $T$ and let
+$T$ grow before $s$. The two bounds agree.
+\end{proof}
+
+\subsection*{Keeping the maximum}
+
+For a stationary word with uniform letter masses put
+$\score(P)=4h(P)-2h(Q_1)$. We use the earlier row in this definition
+even when the two row laws differ.
+
+To obtain an upper semicontinuous score we must account for the sign
+of the second term. In a longer window, knowledge of the projected
+word leaves one uncertainty about each smaller window. Where does its
+projection end?
+
+\begin{lemma}[Attainment]\label{lem:max}
+Let $P$ be stationary with uniform letter masses.
+Put $u_T=\HH(Z_T\given A_T)$. Then
+\[
+ \tfrac14\score(P)=\lim_{T\to\infty} u_T/T
+                 =\inf_{T\ge1}\frac{u_T+\log(T+1)}{T}.
+\]
+The score is upper semicontinuous on this space of laws. The
+admissible set is compact and, if nonempty, admits a maximizer.
+\end{lemma}
+\begin{proof}
+Since projection is deterministic, Lemma~\ref{lem:row} gives the limit
+by subtraction in $u_T=\HH(Z_T)-\HH(A_T)$.  Given $A_{jT}$, reveal the $j$
+lengths of the projections of successive $T$-blocks. This costs at most
+$j\log(T+1)$ and recovers the projections by splitting the given word.
+For each block retain just its own projection in the conditioning.
+The chain rule and stationarity give
+\[
+                  u_{jT}\le j(u_T+\log(T+1)).
+\]
+Let $j$ grow at fixed $T$. Each term in the infimum is therefore an upper
+bound, and the bounds converge to the stated limit. Their infimum is upper semicontinuous
+because each term is continuous in finite word probabilities.
+
+On a finite alphabet weak convergence of word laws is convergence on
+all finite prefixes. The space of laws on the compact word space is
+weakly compact. The stationarity and mass conditions are closed. Each failed test is witnessed
+by a finite block, so exclusion of all failures is closed as well.
+Lemma~\ref{lem:row} makes equality of the two row laws closed.
+This proves the assertion about the maximum.
+\end{proof}
+
+\subsection*{Two uses of a finite join}
+
+Let $\Pi$ be a law on triples $(R,S,W)$ consisting of two forests of
+$m\ge1$ vertices each and a legal join. Put $c_\Pi=\HH_\Pi(S,W\given R)$.
+In Section~\ref{sec:complete} we use this law twice. Independent blocks
+give a candidate for Theorem~\ref{thm:stationary}. Conditional draws give a staircase and
+hence a bound on how many partial traces we can start from.
+
+\begin{lemma}[Complete blocks]\label{lem:blocks}
+Concatenate independent expansions with law induced by $\Pi$, starting
+at an independent uniform position in the initial block. The result is
+stationary, has uniform letter masses and passes both tests. Each $Q_i$
+reads independent contours of the corresponding marginal law with
+uniform initial phase. In particular
+\[
+ 4m h(P)=\HH_\Pi(R,S,W),\qquad
+ 2m h(Q_1)=\HH_\Pi(R),\qquad 2m h(Q_2)=\HH_\Pi(S).
+\]
+Thus $\score(P)=c_\Pi/m$, and equal forest marginals imply admissibility.
+\end{lemma}
+\begin{proof}
+A shift advances the uniform phase by one, dropping a block when the
+phase wraps around. Every block has $m$ copies of each letter. Lemma~\ref{lem:read}
+ensures that both tests hold across seams. Each row occupies $2m$ of the
+$4m$ positions in every block. Conditioning on that row therefore
+leaves the block law unchanged and gives each of its $2m$ row positions
+the same conditional probability.
+
+Given the phase, the whole blocks inside a window are recoverable by
+projection, so their independent entropies add. The two incomplete ends and
+the phase together cost a bounded amount at fixed $m$, regardless of the
+window length. Division by the window length gives the three identities,
+using the same argument for contours. Subtraction gives $c_\Pi/m$.
+\end{proof}
+
+\expart{c}
+Under the uniform law on the $23$ choices of Example (a), the row types have the same masses $11/23,12/23$ on either side.
+With $b_*=\HH(11/23,12/23)$, Lemma~\ref{lem:blocks} gives
+\[
+ h(P)=\frac{\log23}{8},\qquad h(Q)=\frac{b_*}{4},\qquad
+ \score(P)=\frac{11\log11+12\log12}{46}.
+\]
+Thus $\exp\score(P)\simeq3.39$, far from optimal since $L>11$~\cite{Growth}.
+This law gives nonemptiness in Lemma~\ref{lem:max}.
+Repeat just the block of $2314$ with uniform phase. Both rows have
+the same sign frequencies and entropy rate zero, yet $Q_1(++)=1/4$
+and $Q_2(++)=0$. The score is zero, so this example only distinguishes
+equal rates from equal laws.
+
+\begin{remark}[What the conditions exclude]\label{rem:conditions}
+We need only $L<16$~\cite{BBEP}, proved directly at the end.
+
+Without equal row laws the score can exceed $\log L$. Take $m$ isolated
+roots in row one, a uniform forest in row two and an independent uniform
+shuffle. All $K_m=\binom{2m}{m}$ shuffles are legal since row one has no
+descendants. There are $C_m=K_m/(m+1)$ forests by the Catalan count.
+The score subtracts twice the rate of row one, here zero,
+so Lemma~\ref{lem:blocks} gives $\score(P)=m^{-1}\log(C_m K_m)\to\log16>\log L$ since
+$K_m^{1/m}\to4$. For the same law, subtracting
+twice the rate of row two instead of row one leaves only the shuffle
+term $m^{-1}\log K_m\to\log4$.
+
+Now take two independent uniform forests of $m$ vertices each and an
+independent uniform shuffle. The rows agree in law and grouping holds, but closing fails
+almost surely for $m\ge2$. Indeed the crossing of Example (a), followed
+by isolated roots, has positive probability in each independent block.
+The entropy count in Lemma~\ref{lem:blocks} does not use legality.
+The entropy of row one cancels, leaving the same score $m^{-1}\log(C_m K_m)\to\log16>\log L$.
+Thus neither equality of row laws nor closing can be dropped.
+
+For grouping, take a uniform forest on $2m$ vertices with a uniform
+choice of $m$ red vertices. Read red pairs as $a,b$ and the rest as
+$c,d$. Concatenate independent blocks with uniform phase. Closing holds
+since each red pair encloses whole pairs. Grouping fails almost surely
+since a block can start with $cabd$. Each letter has mass $1/4$ and
+colour symmetry gives equal row laws. The contour recovers both forest
+and colours, so $4mh(P)=\log(C_{2m}K_m)$ as in Lemma~\ref{lem:blocks}.
+Since $h(Q)\le\log2$, $\score(P)\ge m^{-1}\log(C_{2m}K_m)-2\log2\to\log16$.
+Thus grouping too is necessary.
+
+Our direct bound
+${L\le\sqrt{240}<16}$ is far weaker than $L<12$~\cite{Growth}.
+For the blocks of Lemma~\ref{lem:blocks} with equal forest marginals,
+the pairs $ca,cb,db,ad$ are forbidden. Among allowed predecessors of a letter, give $c$ weight two and the rest weight one. The sums for
+$a,b,c,d$ are $3,2,5,4$. Bound $h(P)$ by the entropy of a letter given the next. Normalize the weights and apply the coding inequality to get $4h(P)\le\log120-\log2=\log60$, since $c$
+has mass $1/4$. The two rows and $2m$ shuffle bits determine a block,
+so $4h(P)\le4h(Q)+2\log2$. Thus $2\score(P)\le\log240$.
+Such scores approach $\log L$ by the proof of Proposition~\ref{pr:count}.
+\end{remark}
+
+\expart{d}
+Return to the $23$ choices. Only a tree contains $++$, once in four
+signs, so $Q(++)=(11/23)/4=11/92$. In a window of two letters we
+need $\wdex{aa}$ or $\wdex{cc}$. Neither can straddle a block boundary,
+since each block ends in a close. For $\wdex{aa}$ the tree in row one
+must have consecutive $X$'s, since a $Y$ would separate its opens.
+Each of $XXYY,YXXY,YYXX$ works with either second forest, giving
+$3\cdot2=6$ starts. For $\wdex{cc}$ both opens lie in the group
+$\wdex{ccd}$ of every tree in row two, giving $5+6=11$ starts.
+Thus among $23\cdot8$ starts
+\[
+          \prob\{A_2=++\}=6/184,\qquad \prob\{C_2=++\}=11/184.
+\]
+
+\begin{proposition}[A chain from one law]\label{pr:chain}
+If $\law_\Pi(R)=\law_\Pi(S)$ then $c_\Pi\le m\log L$.
+\end{proposition}
+\begin{proof}
+Start with the law of $R$. Given the current forest draw the next forest
+and the join from their conditional law under $\Pi$, independently of the
+past. Each new forest again has the starting law, so every step contributes
+$c_\Pi$ in the chain rule. Write $N(r,m)$ for the number of complete traces
+with $r\ge1$ rows of $m$ vertices each. Proposition~\ref{pr:plot} now gives
+\[
+ \HH_\Pi(R)+(r-1)c_\Pi\le\log N(r,m)\le\log a_{rm}\le rm\log L .
+\]
+Divide by $r$ and let $r$ grow.
+\end{proof}
+
+\section{Completing a cut}\label{sec:complete}
+
+We want a legal random join whose two forests have the same law and
+whose conditional entropy per vertex approaches $\log L$. Cutting avoiders
+of size $n$ gives a lower bound on the number of partial traces. We
+construct the join from the uniform law on a largest class of traces
+with fixed counts. The difficulty is that a cut may leave a vertex
+open in every row.
+
+Write $B_t(D)$ for the number of partial traces on $D\ge1$ rows with
+$t\ge0$ row letters in total. We count a trace once, whether or not it
+has a witness. Shuffle letters do not count towards $t$. The same number
+$B_t(D)$ will control both directions of Theorem~\ref{thm:stationary}.
+
+\begin{proposition}[A strip of bounded width]\label{pr:strip}
+For integers $D,t,n\ge1$,
+\[
+ a_n\le Dn\,2^{\lfloor2n/D\rfloor+1}B_t(D)^{\lceil2n/t\rceil},
+ \qquad
+ 2\log B_t(D)\ge t\left(\log L-\frac{\log4}{D}\right).
+\]
+\end{proposition}
+\begin{proof}
+\textbf{Fold the staircase.}
+Lay the greedy cells in successive strips of $D$ places, beginning in
+place $s$ of the initial strip (compare~\cite[Theorem 4.1]{BBEP}).
+Pad unused places at the two ends with
+empty cells. Save the joins between strips as a single binary string
+in order. Since each real join is cut for one choice of $s$ and their
+lengths sum to at most $2n$, some $s$ costs at most
+$\lfloor2n/D\rfloor$ saved bits.
+
+Concatenate corresponding rows of the strips and likewise their internal
+joins. This gives a complete trace because each pair of comparable
+vertices stays within a factor, and two pairs in different factors
+cannot alternate. We have retained all letters, but we have erased the
+strip boundaries.
+
+\textbf{Recover the boundaries.}
+Besides the saved string and this trace, retain only $s$ and the initial
+cell size $v_1$. Regard each internal shuffle as one stream, and the saved
+string as a further stream. If $s>1$, remove the initial $Y^{v_1}$ in
+stream $s-1$ due to padding. The real cells are consecutive,
+so this is the only transition from an empty cell to a nonempty one.
+
+Stop as soon as the known sizes sum to $n$. Otherwise read the outgoing
+stream of cell $i$, using the saved string at a strip boundary (always
+if $D=1$). Read through the $v_i$th $X$ and any following $Y$'s,
+stopping just before the next $X$ or at the end. Count \emph{all} the
+$Y$'s in the segment just read, including those before its last $X$.
+This gives $v_{i+1}$, since every later real join starts with $X$ by
+Proposition~\ref{pr:growth} and terminal padding adds only $X$'s.
+For $213$ the greedy top slice takes $(1,2),(3,3)$, leaving $(2,1)$.
+With $D=s=2$ the strips have sizes $(0,2)$ and $(1,0)$. The internal
+stream is $YYX$, of which we discard the initial $YY$. The saved
+stream $XYX$ gives $v_2=1$. The recovered sizes split the contours
+and give the plot.
+
+\textbf{Cut the folded trace.}
+Take a witness from Lemma~\ref{lem:read} and cut it every $t$ letters.
+Each piece gives a partial trace, even after padding a short final piece
+with opens in row one, since these see no later $Y$ and change no match. Removing the
+known padding from the affected projections and concatenating recovers
+the folded trace.
+
+There are $D$ starts, at most $n$ choices for $v_1$, fewer than
+$2^{\lfloor2n/D\rfloor+1}$ possible strings and $\lceil2n/t\rceil$
+pieces. This proves the finite bound. Take logarithms, divide by $n$
+and let $n$ grow at fixed $D,t$.
+\end{proof}
+
+\subsection*{Moving unmatched signs to gaps}
+
+Our next task is to finish partial traces without losing the choices
+counted by $B_t(D)$. We will move each unmatched sign into a gap between
+whole trees. The gap must work on both sides of the shuffle because
+we will insert an open between trees on the left, where it must survive,
+without splitting a tree on the right, where it could cause a crossing
+(compare~\cite[Lemma 11]{WZ}).
+
+In row $i$ write $f_i,c_i,o_i$ for the numbers of pairs, unmatched closes
+and unmatched opens. These counts satisfy $\sum_i(2f_i+c_i+o_i)=t$.
+There are at most $(t+1)^{3D-1}$ vectors, since the last coordinate is
+determined by the others. Fix one such vector for the rest of the
+construction.
+
+Adjoin empty rows $0,D+1$ with zero counts. Their forced joins record
+the closes of row one and the opens of row $D$. Now every unmatched sign
+has a place in a shuffle. Delete the unmatched signs from each row,
+leaving a forest $F_i$. In the shuffles replace the deleted occurrences
+by bars, temporarily distinguishing close-bars from open-bars.
+
+For instance, cut off the suffix $\wdex{dab}$ of the expansion of
+$1423$ in Example (b). Its rows are $+-$ and $-$, with shuffle $YX$.
+The unmatched close leaves a bar before the $X$. Turning this bar
+into an $X$ inserts an open before the tree in row one, giving
+$++-$ and an empty second row with shuffle $XX$.
+
+\begin{lemma}[Gaps and recovery]\label{lem:gaps}
+In a partial trace each bar cuts both forests between whole trees. In shuffle $i$ change all
+$b_i=o_i+c_{i+1}$ bars to $X$ and call the result $W_i$. Insert an open
+in $F_i$ at each corresponding gap to obtain $\widehat F_i$, for $0\le i\le D$.
+Set $\widehat F_{D+1}=\varnothing$. The resulting path of triples
+$(\widehat F_i,\widehat F_{i+1},W_i)$ passes the partial test and recovers the original
+trace at the fixed vector. Each $\widehat F_i$ has nonnegative prefix heights
+and exactly $b_i$ unmatched opens for $0\le i\le D$.
+\end{lemma}
+\begin{proof}
+\textbf{Locate a bar.}
+On its own side an unmatched sign cannot occur inside a matched pair,
+by the stack rule. Deleting such signs therefore leaves all pairs intact.
+On the opposite side a close-bar splitting the opens of a tree would
+have the root before it and a descendant open after it, so the root and
+the bar would fail the partial test. An open-bar splitting closes would
+have a descendant close before it and the root close after it, again
+forbidden. An open-bar before a close-bar would fail both parts of
+the test through unmatched signs alone. Thus all close-bars precede all open-bars.
+
+\textbf{Insert opens.}
+At a gap receiving several bars insert consecutive opens in bar order.
+Whole trees between gaps cannot pop any of them. In particular
+$\widehat F_0=(+)^{c_1}$, and the lengths are
+\[
+        \len{\widehat F_i}=2f_i+b_i,\qquad \len{W_i}=f_i+b_i+f_{i+1}.
+\]
+The right closes in the new triple are just the matched closes of the
+old right row. Among old matched vertices the partial test is unchanged.
+A new $X$ could fail it only if a right tree straddled its bar, which
+the gap property excludes.
+
+\textbf{Undo the move.}
+Match $\widehat F_i$ and find its surviving opens by rank among the $X$'s of
+$W_i$ to locate all bars, even in the all-$X$ shuffle $W_D$.
+The initial $c_{i+1}$ bars were closes, the rest opens. Deleting the
+survivors recovers $F_i$.
+
+To restore row $i$, use \emph{two} shuffles. In $W_{i-1}$ count preceding
+matched $Y$'s at each of its close-bars. In $W_i$ count preceding matched
+$X$'s at each of its open-bars. Either count locates a unique gap in
+$F_i$, since each tree contributes a positive number of each sign.
+If both kinds occupy one gap, put closes before opens. Indeed every
+unmatched close of a row precedes every surviving open, since thereafter
+the stack never empties. The restored bar types also recover the original
+shuffles.
+\end{proof}
+
+\subsection*{Which halves can be joined?}
+
+Even on a uniform class, neighbouring row words may have different laws.
+Call the triple $(\widehat F_i,\widehat F_{i+1},W_i)$ edge $i$ of the path.
+To make the laws agree we draw from each edge separately.
+The order in which we assemble these independent draws determines
+whether we can safely reflect them
+(compare~\cite[Lemma 9]{WZ} and~\cite[Proposition 3.6]{BBEP}).
+
+\paragraph{Example (b), continued.}
+The prefix $\wdex{ccda}$ of the expansion of $1423$ and the suffix
+$\wdex{dabb}$ of that of $2314$ fit together at height one
+in both rows. Yet $\wdex{ccda}\mid\wdex{dabb}$ is the expansion
+of $1324$. In the prefix, a right child has already closed before the
+left root opens. Its surviving right ancestor and that left root both
+have rank one among the unmatched opens on their respective sides.
+We will force the right rank to be strictly smaller.
+
+\begin{proposition}[Reflection]\label{pr:reflect}
+For each nonempty class of $g$ partial traces with a fixed count vector
+and $t\ge1$, there is a law $\Pi$ on legal triples with $t$ vertices
+in each row, equal forest marginals and $c_\Pi\ge2\log g$.
+\end{proposition}
+\begin{proof}
+\begingroup\interlinepenalty=10000
+\textbf{Align the factors.}
+Give the class the uniform law. For $i=D,\ldots,0$ draw
+$(U_i,V_i,J_i)$ with the law of $(\widehat F_i,\widehat F_{i+1},W_i)$ from
+Lemma~\ref{lem:gaps}. Draw independently across indices, keeping
+the three entries of each triple together. In that order form
+\[
+ A=U_D\cdots U_0,\qquad B=V_D\cdots V_0\widehat F_0,\qquad J=J_D\cdots J_0 .
+\]
+\endgroup
+We append the deterministic $\widehat F_0=(+)^{c_1}$ only to $B$. It contributes
+no right close, and $V_D$ is empty. Reading the rows of Figure~\ref{fig:reflect} shows that $A$ and
+$B$ have the same product law. Each has length
+$\sum_{i=0}^D(2f_i+b_i)=t$ and final height $\sum_{i=0}^D b_i$.
+
+No factor can pop an open surviving an earlier factor, since its prefix
+heights are nonnegative. The triple $(A,B,J)$ passes the partial test
+because every right close has its mate and all its descendant closes
+in the same factor. Thus a forbidden configuration would put
+the intervening left open in that factor too, where its test is unchanged.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\fill[softbg,rounded corners] (-.12,0) rectangle (13.36,2.49);
+\node[anchor=west,font=\small\bfseries,text=ink] at (.1,2.18) {Factor laws in the order of assembly};
+\foreach \y/\lab in {1.64/{\text{edge}},1.04/{A},.43/{B}}{
+\node at (.84,\y) {$\lab$};}
+\foreach \x/\i/\aa/\bb in {2.35/D/\widehat F_D/\varnothing,4.15/{D-1}/\widehat F_{D-1}/\widehat F_D,5.82/{\cdots}/{\cdots}/{\cdots},7.18/i/\widehat F_i/\widehat F_{i+1},8.52/{\cdots}/{\cdots}/{\cdots},9.87/1/\widehat F_1/\widehat F_2,11.18/0/\widehat F_0/\widehat F_1,12.62/{\text{end}}/{\varnothing}/\widehat F_0}{
+\node at (\x,1.64) {$\i$};
+\node[text=accent] at (\x,1.04) {$\aa$};
+\node at (\x,.43) {$\bb$};}
+\draw[ink!45] (.24,1.35)--(13.06,1.35);
+\draw[accent,-{Stealth},thick] (2.66,.92)--(3.86,.55);
+\draw[accent,-{Stealth},thick] (10.13,.92)--(10.95,.55);
+\draw[accent,-{Stealth},thick] (11.46,.92)--(12.35,.55);
+\draw[warm,densely dashed] (6.63,-.18)--(6.63,-3.04);
+\node[anchor=west,font=\small\bfseries,text=ink] at (.1,-.36) {A putative crossing};
+\node at (11.69,-.35) {reflected copy};
+\foreach \y/\lab/\leftw/\rightw in {-.93/R/A/{(B')^*},-1.77/W/J/{(J')^*},-2.61/S/B/{(A')^*}}{
+\node at (.41,\y) {$\lab$};
+\draw[ink!55] (1.8,\y)--(11.44,\y);
+\node at (1.24,\y) {$\leftw$};
+\node at (12.35,\y) {$\rightw$};}
+\foreach \x/\lab/\y in {3.46/p/-2.61,5.15/u/-.93,8.11/q/-2.61,9.8/v/-.93}{
+\draw[ink,dotted,thick] (\x,-1.77)--(\x,\y);
+\fill[ink] (\x,\y) circle (2pt);
+\node[fill=white,inner sep=2pt] at (\x,-1.77) {$\lab$};}
+\draw[accent,thick] (5.15,-.93) to[out=25,in=155] (10.97,-.93);
+\draw[accent,thick] (2.29,-2.61) to[out=-25,in=205] (8.11,-2.61);
+\foreach \x/\y in {2.29/-2.61,10.97/-.93}{\draw[accent,thick,fill=white] (\x,\y) circle (2.5pt);}
+\node[text=accent,fill=white,inner sep=1pt] at (8.06,-.34) {rank $k$};
+\node[text=accent,fill=white,inner sep=1pt] at (5.15,-3.19) {rank $j$};
+\node at (4.28,-1.34) {$j<k$};
+\node at (8.95,-2.2) {$k<j$};
+\end{tikzpicture}
+\caption{Above, assemble the rows $A,B$ and their shuffle $J$ in
+decreasing edge order. Arrows link factors of equal law. The unmatched
+opens in $B$ through edge $i$ equal in number those in $A$ before it.
+Below, $*$ reverses a word and exchanges its symbols. A crossing
+$p,u,q,v$ would put the close $p$ under surviving rank $j$ before
+the open $u$ of rank $k$, forcing $j<k$. Reading the reflected half
+backwards forces $k<j$.}\label{fig:reflect}
+\end{figure}
+
+\textbf{Compare ranks.}
+On each side rank only the unmatched opens, from one in order of appearance.
+Say a close lies under a surviving open if that open is on the stack
+when the close is read. We claim that
+\[
+ \begin{gathered}
+ \text{if a right close under rank $j$ precedes surviving left open $k$
+ in $J$,}\\[-2pt]
+                         \text{then } j<k .
+ \end{gathered}
+\]
+Indeed suppose the left open belongs to $U_i$. The close lies in
+$V_D,\ldots,V_i$, so its surviving ancestor belongs to one of these
+factors. Each $V_\ell$ has $b_{\ell+1}$ survivors, with $b_{D+1}=0$. The left row has
+already passed all the survivors of $U_D,\ldots,U_{i+1}$. Thus
+\[
+             j\le\sum_{\ell=i}^D b_{\ell+1}
+              =\sum_{\ell>i} b_\ell<k .
+\]
+This is why we took the factors in decreasing order.
+
+\textbf{Reflect.}
+Take an independent copy, marked with primes. Let a star reverse a word
+and exchange its two symbols, either $+,-$ or $X,Y$. Put
+\[
+       R=A(B')^*,\qquad S=B(A')^*,\qquad W=J(J')^* .
+\]
+The exchange of sides turns the right closes of $J'$ into left opens
+in its reflection, and conversely. All four halves have the same final height and nonnegative prefixes, so both rows are Dyck words of length $2t$. The last surviving
+open on one side meets the reversal of the last on the other, and so on
+down the stack. Equal ranks therefore pair across the cut. Independence
+of the copies and equality of the two row laws give $\law(R)=\law(S)$.
+
+Suppose $p,u,q,v$ form a crossing. If the middle two letters $u,q$
+are in one half, they fail its partial test. Indeed a pair matched
+within the half keeps every descendant there, and a mate outside the
+half leaves an unmatched endpoint. Reflection exchanges the two parts
+of the test. Thus $u$ is in $A$ and $q$ in $(A')^*$. Both pairs span
+the cut, since $v$ follows $q$ and $p$ precedes $u$.
+
+Let $u$ have surviving rank $k$ and the opener of $q$ have rank $j$ in
+$B$. The descendant close $p$ comes after this opener, which stays on the
+stack to the cut. Thus $p$ lies under rank $j$ and precedes $u$, giving
+$j<k$. Now undo the reflection of the second half. The open $v$ preceded
+the mate of $u$, so it becomes a close after the surviving open of rank
+$k$ in $B'$. That open is still on the stack. This close precedes the
+surviving open of rank $j$ in $A'$, the reversal of $q$. Hence $k<j$,
+a contradiction.
+
+\textbf{Count the choices retained.}
+\begingroup\emergencystretch=1em Drawing the factors independently can only increase the conditional
+entropy, since each draw forgets the history leading to its left row.
+The fixed lengths in Lemma~\ref{lem:gaps} split~the~triple back into
+all its factors. The halves of $R$ are independent and each
+has \mbox{entropy $\HH(A)$. Consequently}
+\[
+ \begin{aligned}
+ c_\Pi&=2\bigl(\HH(A,B,J)-\HH(A)\bigr)\\
+      &=2\sum_{i=0}^D\HH(W_i,\widehat F_{i+1}\given \widehat F_i).
+ \end{aligned}
+\]
+\endgroup Return to the original path of the uniform trace. Write
+$\mathcal F_i=(\widehat F_0,W_0,\ldots,W_{i-1},\widehat F_i)$, with $\mathcal F_0=\widehat F_0$. Conditioning on
+this history can only decrease the summands. Since $\widehat F_0$ is fixed,
+\[
+ \sum_{i=0}^D\HH(W_i,\widehat F_{i+1}\given \widehat F_i)
+ \ge\sum_{i=0}^D\HH(W_i,\widehat F_{i+1}\given\mathcal F_i)
+ =\HH(\mathcal F_{D+1}).
+\]
+The path recovers the uniform trace, giving entropy $\log g$ and hence
+$c_\Pi\ge2\log g$.
+\end{proof}
+
+\paragraph{A successful reflection.}
+For the suffix $\wdex{dab}$ we have $\widehat F_0=\widehat F_2=\varnothing$ and
+$\widehat F_1={+}{+}{-}$. If every draw uses this trace then
+$A=B={+}{+}{-}$ and $J=XXY$. Reflecting a second such half gives
+$R=S={+}{+}{-}{+}{-}{-}$ and $W=XXYXYY$, with no $YXYX$ subsequence.
+The only other trace in the class has shuffle $XY$ and $\widehat F_1={+}{-}{+}$.
+Thus $A$ and $B$ are independent fair choices of these two words,
+while $J$ is fixed. Each reflected row contains two independent
+choices and the rows are independent, so $c_\Pi=2\log2$.
+
+\begin{proposition}[Counting and completing]\label{pr:count}
+For $D\ge1$ and $t\ge0$,
+\[
+                   B_t(D)\le (t+1)^{3D-1} L^{t/2}.
+\]
+The maximum in Theorem~\ref{thm:stationary} is at least $\log L$.
+\end{proposition}
+\begin{proof}
+At $t=0$ there is just the empty trace, so the count holds.
+For $t\ge1$ take a largest class of size
+$g\ge B_t(D)/(t+1)^{3D-1}$. Apply Proposition~\ref{pr:reflect} and then
+Proposition~\ref{pr:chain}. This gives $2\log g\le c_\Pi\le t\log L$,
+proving the count. Here $t$ counted letters across the entire strip.
+After reflection it counts vertices in \emph{each} of two forests.
+
+For the very same law, Lemma~\ref{lem:blocks} and Proposition~\ref{pr:strip}
+give an admissible word with
+\[
+ \score(P)=\frac{c_\Pi}{t}
+ \ge\log L-\frac{\log4}{D}-\frac{2(3D-1)\log(t+1)}{t}.
+\]
+The maximum exists by Lemma~\ref{lem:max} and Example (c).
+Letting $t$ tend to infinity at fixed $D$ bounds it below by
+$\log L-(\log4)/D$. Now let $D$ tend to infinity.
+\end{proof}
+
+Wang and Zhong~\cite[Theorem~2 and Corollary~16]{WZ} bound $\Delta_n$ from below
+as stated in the introduction. The finite construction above gives
+a bound in the other direction.
+\begin{corollary}\label{cor:finite}
+For every $n\ge1$,
+\[
+  0\le n\log L-\log a_n
+  \le (3\log L+2\log4+6)\,n^{2/3}(1+\log n)^{1/3}.
+\]
+\end{corollary}
+\begin{proof}
+Put $x=(n/(1+\log n))^{1/3}$ and $r=\lfloor x\rfloor$.
+Since $1+\log n\le n$, we have $r\ge1$ and $x/2\le r\le x$.
+Write $n=rm+s$ with $m\ge1$ and $0\le s<r$.
+
+Use the law $\Pi$ in the proof of Proposition~\ref{pr:count} with
+$D=r$ and $t=m$. Its two forest laws agree and
+\[
+ c_\Pi\ge m\log L-\frac{m\log4}{r}-2(3r-1)\log(m+1).
+\]
+Form a chain of $r$ rows as in the proof of Proposition~\ref{pr:chain}.
+Discarding the nonnegative entropy of the initial row gives
+$\log a_{rm}\ge(r-1)c_\Pi$. By Proposition~\ref{pr:growth} and its proof,
+$a_{rm}\le a_{rm}a_s\le a_n\le L^n$. Hence
+\[
+ 0\le n\log L-\log a_n
+ \le (m+s)\log L+\frac{n\log4}{r}+6r^2\log(m+1).
+\]
+Now $m\le2n/x$, $s<x\le n/x$ and
+$r^2\log(m+1)\le x^2(1+\log n)=n/x$.
+Substitution gives the bound.
+\end{proof}
+
+\begin{corollary}\label{cor:root}
+For every $n\ge1$, $0\le L-a_n^{1/n}\le345\,n^{-1/4}$.
+In particular $\lvert L-a_n^{1/n}\rvert\le\varepsilon$ for every
+$\varepsilon>0$ and every integer $n\ge(345/\varepsilon)^4$.
+\end{corollary}
+\begin{proof}
+A single row has no shuffles, so $B_t(1)=2^t$ and
+Proposition~\ref{pr:strip} with $D=1$ gives $L\le16$, the bound of
+Claesson, Jel\'inek and Steingr\'imsson~\cite{CJS}. For $u=n^{1/4}$,
+$\log(u/2)\le u/2-1$ gives $1+\log n=1+4\log u\le2u$.
+Since $L-a_n^{1/n}=L(1-e^{-\Delta_n/n})\le L\Delta_n/n$,
+Corollary~\ref{cor:finite} gives the first claim with coefficient at most
+$16(3\log16+2\log4+6)\,2^{1/3}<345$. The second follows.
+\end{proof}
+
+Since $a_n$ can be found by finite enumeration, this determines $L$
+to any prescribed accuracy in principle.
+
+\begin{corollary}\label{cor:matrix}
+For $m\ge1$ let $N_m$ be the matrix indexed by forests on $m$
+vertices, with $N_m(R,S)$ the number of legal joins from $R$ to $S$.
+These are Gu's numbers $f(R,S)$~\cite[Section~2]{Gu}.
+Write $\rho$ for the spectral~radius.~Then
+\[
+ L=\lim_{m\to\infty}\rho(N_m)^{1/m}
+  =\sup_{m\ge1}\rho(N_m)^{1/m}.
+\]
+For all integers $m,D\ge1$,
+\[
+ 0\le\log L-\frac{\log\rho(N_m)}m
+  \le\frac{\log4}D+\frac{2(3D-1)\log(m+1)}m .
+\]
+\end{corollary}
+\begin{proof}
+Each entry is positive since $X^mY^m$ is legal.
+The entries of $N_m^{r-1}$ sum to the count $N(r,m)$ in
+Proposition~\ref{pr:chain}. Apply the spectral radius formula with
+the entrywise $1$-norm. Then $r^{-1}\log N(r,m)\to\log\rho(N_m)$,
+so the chain estimate gives
+\[
+ c_\Pi\le\log\rho(N_m)\le m\log L
+\]
+for any law on legal joins with equal forest marginals.
+
+Use the law in the proof of Proposition~\ref{pr:count} with
+$t=m$ to obtain the displayed bounds. Let $m$ grow at fixed $D$, then let $D$ grow.
+Each term is at most $L$, so the limit is the supremum.
+\end{proof}
+
+For fixed $m$, the classical variational principle for finite
+matrices~\cite{Parry} gives $\log\rho(N_m)$ as the maximum of $c_\Pi$
+over laws on legal joins with equal forest marginals. Here the
+forests are states and each legal shuffle is a separate edge.
+We did not need the variational principle in the proof.
+
+Theorem~\ref{thm:stationary} replaces the limit of these maxima per vertex by a maximum
+attained by one stationary law. Its upper bound applies even when the
+rows never split into finite forests and agree in law only when read
+in their own time.
+
+\section{Matching a word exactly}\label{sec:match}
+
+Given an admissible law $P$, we want to make a long chain out of copies
+of its two-row word. At the meeting row, what can we condition on?
+Example (d) rules out using the projections of a fixed time window
+directly. We will cut them into pieces so that the mass of each word
+of length $r$ is its expected occurrence count divided by $r$.
+Lemma~\ref{lem:row} then tells us how much to add to make the two
+word~measures~identical.
+
+\subsection*{Conditioning on a common word}
+
+A witnessed trace is a trace admitting a witness. We count the trace
+alone, regardless of the choice of witness. Use finite positive measures
+$\mu$ of finite support on such traces.
+Let $x>0$ be the mass of $\mu$, $\tau$ the trace and $A$ its leftmost row.
+Define the mass-weighted conditional entropy
+\[
+                  \calC(\mu)=x\,\HH_{\mu/x}(\tau\given A).
+\]
+The \emph{integrated} length or count is its integral against $\mu$,
+without division by $x$. We use this convention because a cut changes
+the mass while preserving every integrated row length.
+
+\begin{lemma}[Joining measures]\label{lem:join}
+On at least two rows, adding a positive measure cannot decrease $\calC$.
+Take two measures
+on groups of the same width, at least two rows each. Suppose the
+rightmost row of the left group and the leftmost row of the right group
+have identical marginal measures. The groups admit a joining on witnessed
+traces with both given marginals, the common mass and
+\[
+                  \calC(\text{union})=\calC(\text{left})+\calC(\text{right}).
+\]
+\end{lemma}
+\begin{proof}
+In a normalized sum of two measures, revealing the component can only
+decrease conditional entropy. Multiplying by the total mass therefore
+bounds $\calC$ of the sum below by the sum of the two nonnegative
+contributions.
+
+Draw the common word from its normalized law, then the two traces
+independently given that word, and restore the common mass. To make a witness, interleave
+the two witnessing orders gap by gap between successive letters of the
+shared word, including the exterior gaps. Each adjacent order is preserved.
+
+Restriction recovers both traces. Together they specify every row and
+shuffle of the union, regardless of the witnessing orders chosen. Given
+the leftmost row of the union, the chain rule starts with the left trace,
+revealing the shared word. Conditional independence leaves exactly
+the charge for the right trace given this word.
+Multiplication by the common mass proves the equality.
+\end{proof}
+
+\subsection*{One cut}
+
+Choose either exterior row and number its letters from one. Given a witness
+for each trace, choose a uniform residue modulo $r\ge1$ and cut the
+witness immediately after each letter of this row with that residue,
+except its final letter. If the row is empty keep the whole witness.
+Let $\nu$ be the counting measure of the pieces, integrated over $\mu$
+and averaged over the residues. Multiplicities count, even when two
+pieces give the same trace.
+
+\begin{lemma}[Cost of a cut]\label{lem:cut}
+Suppose there are at least two rows and both exterior rows have integrated
+length one. For either exterior row and each $r\ge1$ one can choose
+a witness for each trace, the same for all residues, so that the
+following hold. The pieces are witnessed and all integrated row
+lengths are preserved. Write $x'$ for the mass of $\nu$. Then
+\[
+ x\le x'\le 1/r+2x,\qquad
+ \calC(\nu)\ge\calC(\mu)-\psi(x'),\qquad
+ \psi(z)=z\log\bigl(2e(1+1/z)\bigr).
+\]
+On the cut row no piece has length above $r$. Shorter pieces have total
+mass at most $2x$. Each length-$r$ word has mass equal to its integrated
+occurrence count divided by $r$. On any row and for $s\ge1$ the integrated
+$s$-word counts decrease coordinatewise, with total loss at most
+$(s-1)(x'-x)$.
+\end{lemma}
+\begin{proof}
+\textbf{What the cuts preserve.}
+Choose a witness for each trace in the support.
+Every piece inherits a witness by Lemma~\ref{lem:read}.
+Concatenation recovers every projection, hence preserves lengths.
+The mass bounds follow since each trace gives at least one piece and
+at most two short ends, while full pieces use $r$ letters each from
+integrated length one.
+
+An occurrence after $l$ letters becomes a whole piece precisely at
+residue $l\bmod r$. The exterior gaps serve as boundaries without any
+cuts. In particular a row of length $r$ stays whole for residue zero.
+Every cut on the witness splits any given row at a gap, possibly an end.
+Since each cut destroys at most $s-1$ starts of length $s$ and creates
+none, it remains to count the cuts. Their integrated number is $x'-x$.
+
+\textbf{What the cuts cost.}
+For a fixed residue, given the original leftmost word, describe the
+ordered list of piece traces. Concatenating their rows and their
+shuffles separately recovers the original trace.
+We will use the same weights for every residue, including when the
+rightmost row was cut.
+
+Give a list length $j\ge1$ weight $2^{-j}$. Give each leftmost piece
+length $l\ge0$ weight $p(1-p)^l$, where $p=x'/(1+x')$.
+Consistent lengths split the given word uniquely, even with empty parts.
+For each piece use its conditional probability under $\nu/x'$ given
+its leftmost word. These products have sum at most one. Indeed for each
+consistent split the conditional factors sum to at most one, and the
+length weights already sum to one before we require consistency.
+
+The coding inequality bounds the entropy of the trace given its leftmost
+word for each fixed residue. Multiply by $x$ and average these bounds.
+Every occurrence of a piece now has exactly its weight in $\nu$, so the
+conditional probability terms contribute $\calC(\nu)$. The list length
+and the geometric weights contribute
+\[
+ x'\log2+x'\log(1+1/x')+\log(1+x')\le\psi(x').
+\]
+Here the integrated number of pieces is $x'$ and their integrated leftmost
+length is one. The inequality uses $\log(1+x')\le x'$.
+\end{proof}
+
+\expart{e}
+Take $T=r=2$ in Example (d). The scaling $2/T$ is one and only
+residue zero keeps $++$ whole, so the cut halves both
+window probabilities in Example (d). Figure~\ref{fig:fill} shows how to supply the
+missing mass on the meeting row alone. Repeat for every word,
+including short words.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\foreach \x/\lab/\num in {0/{Left copy, later row}/11,7.1/{Right copy, earlier row}/6}{
+\begin{scope}[xshift=\x cm]
+\fill[softbg,rounded corners] (0,0) rectangle (6.1,2.6);
+\node[font=\small\bfseries,text=ink] at (3.05,2.24) {\lab};
+\node[anchor=west] at (.24,1.54) {residue $0$};
+\node[anchor=west] at (.24,.63) {residue $1$};
+\draw[accent,thick,rounded corners=2pt] (2.35,1.21) rectangle (3.85,1.87);
+\draw[ink!65] (2.35,.3) rectangle (3.02,.96) (3.18,.3) rectangle (3.85,.96);
+\foreach \a in {2.69,3.51}{\node at (\a,1.54) {$+$};\node at (\a,.63) {$+$};}
+\draw[warm,thick,dashed] (3.1,.17)--(3.1,1.1);
+\node[text=accent] at (4.99,1.54) {$\num/368$};
+\node at (4.99,.63) {$0$};
+\end{scope}}
+\foreach \x/\n in {3.1/0,10.2/5}{
+\draw[ink,-{Stealth}] (\x,0)--(\x,-.65) node[midway,right,text=warm]{add $\n/368$};
+\node[draw=accent,thick,rounded corners,minimum width=2.7cm,minimum height=.58cm] at (\x,-1) {$++\quad 11/368$};}
+\draw[ink,-{Stealth}] (3.1,-1.32)--(3.1,-1.86)--(5.9,-1.86);
+\draw[ink,-{Stealth}] (10.2,-1.32)--(10.2,-1.86)--(7.4,-1.86);
+\node[draw=accent,thick,minimum width=1.4cm] at (6.65,-1.86) {$++$};
+\node at (6.65,-1) {equal mass};
+\node at (6.65,-2.37) {Draw both sides given the shared word.};
+\end{tikzpicture}
+\caption{Example (e), $T=r=2$. The dashed line marks the cut at
+residue one. Only residue zero contributes mass to the whole word
+$++$. Adding $5/368$ on the right makes the masses agree without
+adding any letters to the outer rows.}\label{fig:fill}
+\end{figure}
+\subsection*{Doubling the number of joins}
+
+\begingroup\interlinepenalty=10000
+Doubling gives $2^d$ joins in $d$ rounds of cutting, with only two
+exterior rows to keep track of at each round. Why shorten the cuts?
+A cut at length $r$ leaves mass of order $1/r$ when the incoming mass
+is small. At the next length $r'$ the length added by
+filling can therefore be of order $r'/r$. We take $r'=r/M$.
+The initial excess bound below will come from counting starts in
+Lemma~\ref{lem:row}(a).\par\endgroup
+
+For two vectors $u,v$ on sign words of the same length, call
+$\sum_w(u_w-v_w)_+$ the \emph{excess} of $u$ over $v$. For a measure on
+traces let $\Lambda$ be the sum of the integrated lengths of its rows.
+
+\begin{proposition}[Doubling]\allowbreak\leavevmode\label{pr:double}%
+Let $d\ge1$, $M\ge10$ be integers. Start from a measure $\mu_0$ on
+witnessed two-row traces with unit integrated lengths and mass
+$0<x_0\le2/M^{d+1}$. Suppose that for $r=M^l$, $1\le l\le d$, the two integrated $r$-word count vectors have excess at most
+$(r-1)x_0$ in either direction. There is a measure $\mu_d$ on witnessed
+traces with $k=2^d$ joins, $D=k+1$ rows, unit integrated exterior lengths
+and
+\[
+ 0<x_d\le 2/M,\qquad \Lambda_d\le D+6(k-1)/M,\qquad
+ \calC(\mu_d)\ge k\calC(\mu_0)-2k\psi(2/M).
+\]
+\end{proposition}
+\begin{proof}
+At stage $j$ take two copies of $\mu_{j-1}$, of mass $x=x_{j-1}$.
+Cut the left copy on the right and the right copy on the left at
+$r=M^{d+1-j}$. On their proposed common row take the larger marginal
+mass at each word. Supply the difference on each side by adding traces
+with just that word on the meeting row, all other rows empty.
+Any binary word alone has a witness, since each adjacent pair sees at
+most one active row and passes both tests.
+
+Apply Lemma~\ref{lem:join} to the filled measures to form $\mu_j$.
+Each exterior keeps integrated length one because the cut preserves
+length, filling adds only empty words there and joining preserves
+the filled marginal. Write $x_j$ for the new mass.
+
+\textbf{Bound the deficit before cutting.}
+Each new exterior row inherits only the cuts that split its own
+predecessor. The two meeting rows become one interior row and never
+meet another copy. Thus doubling the chain does not double the losses
+we must count.
+For every $s\ge1$, each exterior's integrated $s$-counts stay below
+the corresponding original counts. At stage $j$ their total deficit
+is at most $(s-1)(x_j-x_0)$. Indeed if the cut in the contributing copy
+gave mass $x'$, its loss is at most $(s-1)(x'-x)$ by Lemma~\ref{lem:cut}.
+Filling adds no exterior starts and $x'\le x_j$. The successive losses
+therefore telescope along this one line of descent.
+
+Before the current cut, the excess of either meeting row's $r$-counts
+over the other's is at most
+\[
+                 (r-1)x_0+(r-1)(x-x_0)=(r-1)x .
+\]
+Only a deficit on the side being subtracted can increase the original
+excess. Dividing by $r$ now bounds the excess mass of full pieces by
+$x$. Short pieces on either side have mass at most $2x$.
+
+\textbf{Charge the filling.}
+Each side needs at most $x+2x=3x$ additional mass. Every added word has
+length at most $r$. Hence
+\[
+        x_j\le (1/r+2x)+3x,\qquad
+        \text{integrated length added on either side}\le 3rx .
+\]
+Initially $x_0\le2/(Mr_1)$ with $r_1=M^d$. Whenever $x\le2/(Mr)$,
+the bound above gives $x_j\le(1+10/M)/r\le2/r$.
+This supplies the hypothesis for the next cut since its length is $r/M$.
+In particular $x_d\le2/M$.
+
+Filling adds at most $3rx\le6/M$ to each meeting row. Their marginals
+now agree, so joining counts their common length just once. Removing
+the two original unit lengths and inserting this one gives
+$\Lambda_j\le2\Lambda_{j-1}-2+(1+6/M)$. Starting with $\Lambda_0=2$ gives the stated bound.
+
+\textbf{Charge the cuts.}
+The function $\psi$ increases for $z>0$, since
+$\psi'(z)=\log(2e(1+1/z))-1/(1+z)>0$.
+Both cut masses are at most $x_j\le2/M$. Filling cannot decrease
+$\calC$ and joining adds the two contributions. Hence
+\[
+             \calC(\mu_j)\ge2\calC(\mu_{j-1})-2\psi(2/M).
+\]
+Iteration charges $2+4+\cdots+2^d=2(k-1)$ cut terms. This proves
+the claimed estimate.
+\end{proof}
+
+\begin{proposition}[The reverse inequality]\label{pr:reverse}
+Every admissible law satisfies $\score(P)\le\log L$.
+\end{proposition}
+\begin{proof}
+\textbf{Start from a time window.}
+For fixed $d,M$ take $T\ge M^{d+1}$. Let $\mu_0$ be $2/T$ times the
+law of the two-row trace of $Z_T$. The block witnesses its trace and
+is recovered from it by Lemma~\ref{lem:read}. Thus
+\[
+        x_0=2/T,\qquad \calC(\mu_0)=2u_T/T .
+\]
+Each projection has mean length $T/2$, giving integrated length one.
+By Lemma~\ref{lem:row} the two occurrence vectors have the same main
+term because $Q_1=Q_2$. Either error vector has total at most
+$(r-1)x_0$ after scaling. This is exactly the input for
+Proposition~\ref{pr:double}.
+
+\textbf{Count once, after all the joins.}
+Write $x=x_d$ and $\Lambda=\Lambda_d$. Under $\mu_d/x$ the total row length $t$
+has mean $y=\Lambda/x$.
+Geometric weights $(1+y)^{-1}(y/(1+y))^t$ give
+\[
+ \HH(t)\le \log(1+y)+y\log(1+1/y)\le \log(e(1+y)).
+\]
+Given $t$, every trace is one of the $B_t(D)$ choices.
+Bound conditional entropy by total entropy, apply Proposition~\ref{pr:count}
+and use concavity of the logarithm. We obtain
+\[
+ \begin{aligned}
+ \calC(\mu_d)&\le x\bigl(\HH(t)+\EE\log B_t(D)\bigr)\\
+ &\le 3D x\log\bigl(e(1+\Lambda/x)\bigr)+\tfrac {\Lambda}2\log L .
+ \end{aligned}
+\]
+For fixed $k$ the initial term tends to zero uniformly in $T$ as $M$
+grows. Indeed $x\log(e(1+\Lambda/x))$ increases in $x$ and $\Lambda$, so we may
+insert both upper bounds from Proposition~\ref{pr:double}.
+
+Combine the lower and upper bounds for $\calC(\mu_d)$ and multiply by
+$2/k$. Let $T$ grow, using $4u_T/T\to\score(P)$.
+Then let $M$ grow at fixed $d$. Since $\psi(2/M)\to0$ we get
+$\score(P)\le(k+1)\log L/k$. Letting $d$ grow proves the assertion.
+Together with Proposition~\ref{pr:count} this proves Theorem~\ref{thm:stationary}.
+\end{proof}
+
+\section{The integral problem}\label{sec:integral}
+
+Theorem~\ref{thm:integral} recasts Theorem~\ref{thm:stationary} as one problem about nine functions.
+It gives no further information about $L$, but it replaces agreement
+on every finite string by two clock identities and the entropy rates
+by integrals, with no limit over block lengths.
+\par\nopagebreak
+Arrange the possible futures in dictionary order on the unit interval.
+A point gives the rank of a future. A future of positive probability
+occupies an interval of that length, and a uniform parameter $t$
+separates the ties.
+
+Suppose the future has rank $y$. To put a letter $j$ in front, skip
+the intervals for smaller letters, then add the mass up to rank $y$
+preceded by $j$, counting the corresponding fraction of a tie. This gives the new rank $x=f_j^v(y)$, where
+$v_j$ gives the conditional probability of that letter. Reading the
+branch backwards deletes $j$, so the leftmost inverse $T_v$ acts as the shift almost surely.
+We do this both for the whole word and for the signs of a row.
+
+This coding by ranks with prescribed conditional probabilities of the
+preceding letter is related to Keane's $g$-measures~\cite{Keane} and
+Bose's generalized baker's transformations~\cite{Bose}. Here we add
+the two clocks for the rows and a function $U$ for the closing test.
+
+The closing test also needs a place to keep an integer, the depth
+of the scan in row one. We store it in a second coordinate $s$ of
+the function $U$. In Figure~\ref{fig:branches}, halving $s$ moves one dyadic strip
+deeper. Doubling it moves one strip back, stopping at $1$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\begin{scope}[x=4.5cm,y=3.5cm]
+\draw[ink!55] (0,1)--(0,0)--(1,0);
+\foreach \j in {1,2,3}{\draw[ink!55] (-.018,\j/4)--(0,\j/4);}
+\draw[accent,very thick] (0,0)--(.25,0)--(.5,.25)--(1,.25);
+\draw[ink,very thick,dash pattern=on 4pt off 2.2pt]
+  (0,.25)--(.5,.25)--(.75,.5)--(1,.5);
+\draw[accent,very thick,line cap=round,dash pattern=on .3pt off 2.6pt]
+  (0,.5)--(.75,.5)--(1,.75);
+\draw[ink,very thick,dash pattern=on 5pt off 1.7pt on 1pt off 1.7pt]
+  (0,.75)--(.25,1)--(1,1);
+\node at (.235,.133) {$f_a^p$};
+\node at (.471,.38) {$f_b^p$};
+\node at (.704,.62) {$f_c^p$};
+\node at (.36,.866) {$f_d^p$};
+\draw[warm,thin] (0,.625)--(.58,.625) (.81,.625)-|(.875,0);
+\fill[warm] (.875,.625) circle (2pt);
+\node[left,text=warm] at (0,.625) {$x$};
+\node[below,text=warm] at (.875,0) {$y$};
+\node[right] at (1.03,.77) {$x=f_c^p(y)$};
+\node[right] at (1.03,.48) {$y=T_p(x)$};
+\node[below] at (0,0) {$0$};
+\node[below] at (1,0) {$1$};
+\end{scope}
+\begin{scope}[xshift=8.6cm,x=3.6cm,y=3.4cm]
+\fill[accent!7] (0,.5) rectangle (1,1);
+\fill[accent!15] (0,.25) rectangle (1,.5);
+\fill[accent!25] (0,.125) rectangle (1,.25);
+\draw[ink] (0,0) rectangle (1,1);
+\foreach \z/\lab in {0/0,.125/{1/8},.25/{1/4},.5/{1/2},1/1}{
+ \draw[ink!50] (0,\z)--(1,\z);
+ \node[left] at (0,\z) {$\lab$};}
+\node[above] at (0,1) {$s$};
+\node[below] at (.5,0) {$x$};
+\foreach \z/\lab in {.75/1,.375/2,.1875/3}{\node at (.43,\z) {depth $\lab$};}
+\draw[accent,thick,-{Stealth}] (.83,.75)--(.83,.375);
+\draw[warm,thick,-{Stealth}] (1.12,.375)--(1.12,.75);
+\node[right] at (1.14,.56) {$2s$};
+\node[left,text=accent] at (.85,.61) {$s/2$};
+\end{scope}
+\end{tikzpicture}
+\caption{At left, repeat $\wdex{abcd}$ with uniform phase. Both rows alternate $+,-$ and each $a$ is followed by $b$.
+Each branch has slope
+one on the quarter of the next letter and zero elsewhere. Deleting $c$ takes $x=5/8$ to
+$y=7/8$. At right, the strips store the depth of a scan. The arrows
+show how an open and a close change $s$.}\label{fig:branches}
+\end{figure}
+
+Put $I=[0,1]$, with Lebesgue probability $\lambda$. We seek two lists
+$p,q$ of four and two functions on $I$, two clocks $Y_1,Y_2$ and a
+function $U$ on $I^2$. All nine functions are Borel and take values
+in $I$ everywhere. For either list $v=(v_0,\ldots,v_{k-1})$ require
+\[
+ \sum_{j=0}^{k-1}v_j(y)=1\quad\text{a.e.},\qquad
+ \int_I v_j\,d\lambda=1/k\quad(0\le j<k).
+\]
+Call such a list \emph{normalized}. Divide $I$ into $k$ equal intervals
+numbered from zero. Each cut belongs to the interval on its right,
+and $1$ belongs to the last. For $x$ in interval $j$ put
+\[
+ f^v_j(y)=\frac jk+\int_0^y v_j(z)\,dz,\qquad
+ T_v(x)=\min\{y\in I:f^v_j(y)=x\},\qquad
+ E(v)=-\int_I\sum_j v_j\log v_j\,d\lambda .
+\]
+Here $\log$ is natural and $0\log0=0$. The continuous nondecreasing
+function $f^v_j$ runs from $j/k$ to
+$(j+1)/k$, so the minimum exists. The map $T_v$ advances the word
+by one letter. For uniform input, the conditional probabilities of the old
+label given the new point $y$ are $v_j(y)$ for almost every $y$.
+
+Write $F=T_p$ and $G=T_q$. Label the quarters in order $a,b,c,d$ and
+the halves $+,-$. Write $\ell(x)$ and $\beta(x)$ for these labels.
+Let $R_i$ consist of the quarters assigned to row $i$ in the table.
+\[
+\begin{array}{c|rrrr}
+ \ell(x)&a&b&c&d\\\hline
+ \text{row}&1&1&2&2\\
+ \text{sign }\sigma(x)&+&-&+&-\\
+ \delta(x)&1&-1&0&0\\
+ \eta(x)&0&0&1&-1
+\end{array}
+\]
+Call $(p,q,Y_1,Y_2,U)$ \emph{feasible} if $p,q$ are normalized and
+the following three rules hold.
+
+\paragraph{Grouping.}
+A change of row cannot lead into $b$ or follow $c$. For almost every
+$x\in I$ require
+\[
+       \ell(F(x))=b\ \Longrightarrow\ x\in R_1,\qquad
+       \ell(x)=c\ \Longrightarrow\ F(x)\in R_2 .
+\]
+
+\paragraph{The two clocks.}
+Each row advances only when read. The extra uniform coordinate $t$
+stays fixed along the orbit. It can break ties by assigning a position
+within the interval occupied by a sign stream of positive probability.
+For $i=1,2$, under twice product Lebesgue measure on $R_i\times I$,
+$Y_i(x,t)$ has law $\lambda$ and $\beta(Y_i(x,t))=\sigma(x)$ almost
+surely. For almost every $(x,t)\in I^2$ require
+\[
+ Y_i(F(x),t)=
+ \begin{cases}G(Y_i(x,t))&x\in R_i,\\Y_i(x,t)&x\notin R_i.\end{cases}
+\]
+
+\paragraph{Closing.}
+The variable $s$ records the depth of a scan in row one.
+Start with $1/2<s<1$ just after an $a$, so that the ceiling of
+$-\log_2 s$ is one. Require $U(x,1)=1$ for \emph{every} $x$. For
+almost every $(x,s)\in I^2$ with $0<s<1$ require
+\[
+ \begin{aligned}
+ U(x,s)&\le 2^{\eta(x)} U\bigl(F(x),\min(1,s\,2^{-\delta(x)})\bigr),\\
+ U(F(x),s)&=1\qquad\text{if }\ell(x)=a\text{ and }1/2<s<1 .
+ \end{aligned}
+\]
+
+\begin{theorem}[Integral formula]\label{thm:integral}
+As $(p,q,Y_1,Y_2,U)$ ranges over feasible tuples, the values of
+$4E(p)-2E(q)$ are exactly the scores in Theorem~\ref{thm:stationary}. In particular the
+maximum is attained and
+\[
+               L=\exp\max_{(p,q,Y_1,Y_2,U)\ {\rm feasible}}\{4E(p)-2E(q)\}.
+\]
+\end{theorem}
+
+For instance, in Figure~\ref{fig:branches} the maps $F$ and $G$ rotate
+by a quarter and a half respectively, up to endpoints. Take $q_+$ to
+be the indicator of the second half and $q_-=1-q_+$. Set both clocks
+to $t/2$, adding $1/2$ to $Y_1$ on $b$ and to $Y_2$ on $d$.
+Each is uniform at its row starts and advances by half a turn on its own row.
+Take $U=1$ except on $d$ for $s<1$, where $U=1/2$. The factor $2$
+on $c$ compensates for this drop, and every reset lands on $b$.
+
+\subsection*{Knowing the future}
+
+The \emph{itinerary} of $x$ records the interval labels of
+$T_v^n(x)$ for $n\ge0$. For a law $\mu$ on one-sided words in the
+given order define the rank
+\[
+ r_\mu(w,t)=\mu\{u:u<w\}+t\,\mu\{w\},\qquad 0\le t\le1 .
+\]
+For a word of positive mass, $t$ specifies the relative position in its
+interval.
+
+\begin{lemma}[Ranks and entropy]\label{lem:rank}
+For a normalized list, $T_v$ preserves $\lambda$. Its uniform-start
+itinerary law $\mu$ is stationary with equal letter masses and
+$h(\mu)=E(v)$. Conversely every such stationary law is realized by a
+normalized list. For a random word $jw$ of law $\mu$ and independent uniform $t$
+the realizing map sends $r_\mu(jw,t)$ to $r_\mu(w,t)$ almost surely,
+with the same $t$ at all successive shifts.
+\end{lemma}
+\begin{proof}
+\textbf{A point and its itinerary.}
+Write $I_j$ for branch $j$. The inverse on this branch is nondecreasing,
+hence Borel. For uniform $x$ and $y=T_v(x)$, continuity and monotonicity
+give
+\[
+        \prob\{x\in I_j,\ y\le z\}= f^v_j(z)-j/k .
+\]
+Indeed the condition on that branch is $x\le f^v_j(z)$, even at a flat.
+Summing over $j$ gives $z$, so $y$ is uniform. The joint law above
+gives conditional label probabilities $v_j(y)$ almost everywhere and
+hence conditional entropy $E(v)$.
+
+Does $y$ tell us more about this label than the itinerary of $y$ does?
+Discard all points whose orbit ever hits a partition endpoint, a null
+set by invariance. The remaining itineraries are nondecreasing in
+lexicographic order because until two labels differ the points follow
+the same nondecreasing branches. If an itinerary $w$
+has mass zero, a point with that itinerary equals $\mu\{u:u<w\}$,
+since smaller itineraries lie to its left and the equal fibre is null. The left mass is measurable in $w$, by comparison of
+finite prefixes. Thus on nonatomic futures we can recover $y$.
+
+An atom can have only finitely many distinct iterates, since its mass
+cannot decrease under the shift. The masses around the eventual cycle
+are equal, so each point receives its entire mass from its predecessor
+on the cycle. No mass enters from outside. Thus the atom already lies
+on the cycle and determines the preceding letter almost surely. Here too the entropy given $y$ equals that given
+its itinerary, so the reverse entropy formula of Section~\ref{sec:cost}
+gives $h(\mu)=E(v)$.
+
+\textbf{A uniform point from a word.}
+Conversely take a stationary law $\mu$ with equal letter masses.
+Subdivide $I$ in prefix order, giving each prefix an interval of length
+its probability and subdividing this interval according to the next
+letter. Avoid the countable set of endpoints. Reading the nested
+intervals of a uniform point gives a Borel decoder with law $\mu$,
+since each prefix has the right probability. Define it arbitrarily
+on the exceptional set.
+
+Along a word $w$ the left endpoints increase to $\mu\{u:u<w\}$ and
+the lengths decrease to $\mu\{w\}$, by continuity of measure.
+This determines the point for a decoded word of zero mass, while on
+any atom the conditional law is uniform on its interval. Thus if $w$ has law
+$\mu$ and $t$ is independently uniform, $r_\mu(w,t)$ is uniform and
+decodes to $w$ almost surely.
+
+\textbf{Recover the shift.}
+Obtain $v_j(y)$ by evaluating Borel conditional probabilities of the
+initial letter at the tail decoded from $y$.
+Use values in $I$ everywhere, constant on the interiors of atom intervals.
+The tail has law $\mu$, so the sum and integral conditions hold.
+
+For a word $jw$, integrating $v_j$ below the interval of $w$ counts
+words starting with $j$ whose tails are smaller than $w$. The fraction
+$t$ of the interval adds $t\mu\{jw\}$ and earlier initial letters
+account for $j/k$, giving
+\[
+                        f^v_j(r_\mu(w,t))=r_\mu(jw,t).
+\]
+The whole-word rank is uniform, so almost surely its label is $j$ and
+it avoids all flat values of the finitely many $f^v_j$. Those values
+are countable since the nontrivial flat intervals have disjoint interiors
+on each branch. The leftmost inverse therefore gives $r_\mu(w,t)$.
+Every shifted word again has law $\mu$ and is independent of the same
+$t$. A countable intersection gives the assertion at every shift.
+
+\textbf{Recover the list.}
+For any normalized list $v$, the points whose itineraries have a given
+prefix form an interval up to a null set, by monotonicity. Its length
+is the prefix probability. Thus the ordered decoder of the itinerary
+law gives the itinerary almost everywhere, since there are only
+countably many prefixes.
+The preceding letter has conditional probabilities $v_j(y)$ given
+$y$. They are also determined by the itinerary, which recovers $y$
+on nonatomic futures and forces the preceding letter on atoms.
+Evaluating these probabilities on the decoder thus recovers $v$
+almost everywhere. Conversely, changing a list on a null set leaves
+every $f_j^v$ unchanged and hence preserves the itinerary law.
+\end{proof}
+
+\begin{lemma}[The two clocks]\label{lem:clock}
+Let $p,q$ be normalized lists. Suppose the itinerary of $F$ passes
+both tests almost surely. If the two clocks exist, both row laws equal
+the itinerary law of $G$. Conversely, suppose $P$ is stationary with
+uniform letter masses, passes both tests almost surely and has equal
+row laws. Its rank realization and that of its common row law satisfy
+the grouping rule and admit both clocks.
+\end{lemma}
+\begin{proof}
+The two implications on quarters exclude exactly the forbidden adjacent
+letters, and invariance of $F$ transfers them to every position. Thus the
+grouping rule is equivalent to almost sure grouping. The map
+$(x,t)\mapsto(F(x),t)$ preserves product measure, so the clock equations
+hold along almost every entire orbit. Starting on $R_i$, visits to row
+$i$ continue indefinitely almost surely. The clock holds its value between visits, while at each visit its label
+gives the required sign and its value advances by $G$. Its initial law on the doubled strip
+is uniform, as required.
+
+Conversely let $Q$ be the common row law. It is stationary by
+Lemma~\ref{lem:row} and its initial signs have equal masses by conditioning
+the four equal letter masses. Realize $P,Q$ by Lemma~\ref{lem:rank}.
+The grouping test gives the two implications on quarters. For the
+itinerary of $x$ let $w_i(x)$ be the remaining stream of signs of row $i$.
+Set
+\[
+ Y_i(x,t)=r_Q(w_i(x),t)
+\]
+for an infinite stream, and set it to zero otherwise. The visit times
+are measurable by finite prefix tests, so the clocks are Borel.
+
+On $R_i$ the stream has law $Q$, giving uniform rank and the correct
+initial sign almost surely. A visit deletes one sign, and the fixed-tie
+identity advances the rank by $G$. Off $R_i$ the stream stays unchanged.
+This also covers the event that the row never occurs, since almost
+surely every finite stream is empty. Both identities hold with the same
+auxiliary coordinate $t$.
+\end{proof}
+
+\begin{lemma}[Closing]\label{lem:closing}
+For normalized $p$, the itinerary of $F$ passes the closing test almost
+surely if and only if a function $U$ satisfying the stated conditions exists.
+\end{lemma}
+\begin{proof}
+\textbf{Follow one open.}
+Just after an $a$ start at $(F(x),s_0)$ with $1/2<s_0<1$.
+Here $U$ must be one almost everywhere. At each step replace $s$ by
+$\min(1,s\,2^{-\delta})$. Until the value reaches one, $-\log_2 s$
+is the initial fractional value plus the sum of subsequent row-one
+increments. Its ceiling is the current row-one balance. Thus the update reaches
+the boundary $s=1$ exactly when the chosen vertex closes.
+
+The inequality for $U$ holds only almost everywhere, and we need it
+at every step before that hit. To exclude exceptional orbits, pull
+the null set back one step at a time.
+For a product null set almost every vertical section is null, so the
+section above $F(x)$ is null for almost every $x$ by invariance.
+Rescaling by a nonzero constant preserves nullity, so Fubini gives a null
+preimage on each unsaturated branch and at the initial step with unchanged
+$s$. The union over finite times is still null. At a hit the prescribed top value holds everywhere.
+
+If the second balance falls to $-1$ before the hit, iteration gives
+$1\le2^{-1}U\le1/2$. A failed scan would do this for the whole interval
+of initial $s_0$ at that $x$. Fubini excludes a positive mass of such
+starts. Stationarity now handles every position.
+
+\textbf{Test all prefixes at once.}
+Conversely, from $(x,s)$ with $0<s<1$ start before reading $x$'s
+letter. Write $b_n$ for the sum of the next $n$ second-row increments.
+Include $b_0=0$ and read through the step where $s$ reaches one.
+If it never does, use all finite times. Put
+\[
+           U(x,s)=2^{\inf_n b_n},\qquad 2^{-\infty}=0,\qquad
+           U(x,1)=1,\quad U(x,0)=0 .
+\]
+These countably many prefix tests give a Borel function. Separating
+the empty prefix gives the minimum of one and the right side of the
+required inequality. This works also at the stopping step by the
+top boundary value. Just after an $a$, with $1/2<s<1$, all the sums
+in the infimum are nonnegative by the closing test, including the
+closing step whose second increment is zero. Hence the reset value
+is one almost surely.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:integral}]
+Take a feasible tuple. The itinerary of $F$ satisfies grouping by
+the rule on quarters and passes closing by Lemma~\ref{lem:closing}.
+Lemma~\ref{lem:clock} now identifies both row laws with the itinerary
+law of $G$, giving admissibility. Conversely, realize an admissible
+law and its common row law by Lemma~\ref{lem:rank} and use
+Lemmas~\ref{lem:clock} and~\ref{lem:closing} to obtain the two clocks
+and $U$. Lemma~\ref{lem:rank} preserves both entropy terms in each
+direction. Theorem~\ref{thm:stationary} gives attainment and the claimed value.
+\end{proof}
+
+\expart{f}
+Apply the rank construction to the law on $23$ blocks and its common
+row law. With the two clocks and the function $U$ just constructed,
+Lemma~\ref{lem:rank} gives $E(p)=\log(23)/8$ and $E(q)=b_*/4$.
+Thus the integral formula reproduces the value $(11^{11}12^{12})^{1/46}$
+of Example (c).
+
+\section{The shared row}\label{sec:end}
+
+When a neighbour specifies a whole row, how many choices does that
+leave for the next join? For finite joins, equality in law means that
+each row is supplied as often as it is needed. Conditioning on that
+row keeps all the remaining choices.
+
+In the stationary word the rows of a window can have different laws.
+The expected numbers of starts of each string agree when a reading
+begun inside the window may finish outside it. Random cuts turn
+these counts into masses of pieces that we can match exactly
+at vanishing cost per vertex. Thus knowing the distribution suffices
+to count the choices left by an actual shared row.
+
+For each admissible word law, take four times its entropy rate and
+subtract twice the entropy rate of its shared row. The largest value
+is $\log L$.
+We can also count legal joins at a fixed forest size $m$. The $m$th
+root of the spectral radius of their matrix tends to $L$. For the
+permutations themselves, $a_n^{1/n}$ is within $345\,n^{-1/4}$ of $L$.
+The rate is too slow for practical use. These results give no new numerical bound on $L$.
+
+\paragraph{Questions.}
+Is the maximizing stationary law unique? Equivalently, are the
+maximizing lists $p,q$ unique up to null sets? The word and row laws recover their lists
+and conversely (Lemma~\ref{lem:rank}).
+Is there a maximizing law that is ergodic for the shift?
+Admissibility can be gained by mixing. Repeat the block of $2314$
+with uniform phase, or do the same for $1423$. Neither law is
+admissible, but their equal mixture is.
+Does $L$ have a closed form?
+
+\par\addvspace{0.45\baselineskip plus 0.15\baselineskip minus 0.1\baselineskip}
+\noindent\begin{minipage}[t]{\linewidth}
+\textbf{Methods and verification.}\hspace{0.6em}%
+The author chose the problem, set the goals and the standard of proof,
+led the research strategy, and built and directed the multi-agent pipeline
+in which AI systems worked out most of the arguments and wrote the Lean proof.
+All numbered results are proved in Lean.
+The table also includes the uniqueness equivalence and the mixture
+example.
+The proofs are in the repository
+\texttt{\ProofRepository}, version \texttt{\ProofVersion},
+commit \texttt{\ProofCommit}. \texttt{Verify.lean} gives the fully
+qualified declarations in table order. The worked examples are not
+all formalized. Trust in the formal proofs rests on the formal
+definitions and the Lean kernel.
+
+\end{minipage}
+\par\stiergap{\intextsep}
+\noindent\begin{minipage}[t]{\linewidth}
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l l P{.55\linewidth}@{}}
+\toprule
+Result & Statement & Lean declarations \\
+\midrule
+Theorem~\ref{thm:stationary} & Stationary maximum & \texttt{stationary\_growth}\\
+Proposition~\ref{pr:plot} & Staircase correspondence & \texttt{reading\_staircase}\\
+Proposition~\ref{pr:growth} & Greedy cuts and growth & \texttt{code\_exists}, \texttt{root\_limit}, \texttt{root\_supremum}, \texttt{a\_le\_pow}\\
+Lemma~\ref{lem:read} & Reading and recovery & \texttt{reading\_recovery}\\
+\addlinespace[3pt]
+Lemma~\ref{lem:row} & Reading a row & \texttt{stationary\_Q}, \texttt{continuous\_prob\_Q}, \texttt{occurrence\_bound}, \texttt{window\_bounds}, \texttt{projected\_rate}\\
+Lemma~\ref{lem:max} & Infimum and attainment & \texttt{tested\_infimum}, \texttt{upperSemicontinuous\_score}, \texttt{compact\_feasible}, \texttt{attained}\\
+Lemma~\ref{lem:blocks} & Complete blocks & \texttt{complete\_blocks}\\
+Remark~\ref{rem:conditions} & The conditions & \texttt{score\_limit}, \texttt{shuffle\_limit}, \texttt{isolated\_first}, \texttt{unequal\_rows\_strict}, \texttt{independent\_forests}, \texttt{without\_closing\_strict}, \texttt{without\_grouping\_strict}, \texttt{L\_le\_sqrt\_240}, \texttt{L\_lt\_sixteen}\\
+Proposition~\ref{pr:chain} & Bound on $c_\Pi$ & \texttt{cond\_le\_of\_equal\_marginals}\\
+\addlinespace[3pt]
+Proposition~\ref{pr:strip} & Strip bounds & \texttt{Strip.finite\_bound}, \texttt{log\_strip\_bound}\\
+Lemma~\ref{lem:gaps} & Gaps and recovery & \texttt{source\_gaps}, \texttt{encode\_valid}, \texttt{Cuts.decode\_encode}\\
+Proposition~\ref{pr:reflect} & Reflection & \texttt{exists\_law}\\
+Proposition~\ref{pr:count} & Counting and completing & \texttt{counting\_and\_completing}\\
+Corollary~\ref{cor:finite} & Finite bound & \texttt{log\_deficit\_bounds}\\
+Corollary~\ref{cor:root} & Error of the roots & \texttt{L\_le\_sixteen}, \texttt{root\_error}, \texttt{root\_accuracy}\\
+Corollary~\ref{cor:matrix} & Legal join matrices & \texttt{root\_le}, \texttt{rho\_pos}, \texttt{log\_error}, \texttt{JoinMatrix.root\_limit}, \texttt{JoinMatrix.root\_supremum}\\
+\addlinespace[3pt]
+Lemma~\ref{lem:join} & Addition and joining & \texttt{C\_plus}, \texttt{FragmentGluing.join}\\
+Lemma~\ref{lem:cut} & One cut & \texttt{one\_cut}\\
+Proposition~\ref{pr:double} & Doubling & \texttt{iterated\_bounds}\\
+Proposition~\ref{pr:reverse} & Reverse inequality & \texttt{reverse\_inequality}\\
+\addlinespace[3pt]
+Theorem~\ref{thm:integral} & Scores and maximum & \texttt{integral\_scores\_eq\_stationary\_scores}, \texttt{attainedGrowth}\\
+Lemma~\ref{lem:rank} & Ranks and entropy & \texttt{T\_iterate\_rank}, \texttt{F\_forward}, \texttt{G\_forward}, \texttt{F\_converse}, \texttt{G\_converse}\\
+Lemma~\ref{lem:clock} & The two clocks & \texttt{map\_B}, \texttt{ruleTwo\_of\_rank}, \texttt{ruleOne\_iff}\\
+Lemma~\ref{lem:closing} & Closing & \texttt{ruleThree\_iff}\\
+Questions & Uniqueness and a mixture & \texttt{maximizer\_unique\_iff}, \texttt{mixture\_admissible}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{minipage}
+
+\begin{thebibliography}{99}\small\setlength{\itemsep}{0pt plus 0.2em}\setlength{\parsep}{0.4pt}\setlength{\parskip}{0pt}\interlinepenalty=10000
+\bibitem{Abr} L. M. Abramov. The entropy of a derived automorphism.
+\emph{Dokl. Akad. Nauk SSSR} 128 (1959), 647--650 (in Russian).
+\bibitem{AERWZ} M. H. Albert, M. Elder, A. Rechnitzer, P. Westcott and M. Zabrocki.
+On the Stanley--Wilf limit of 4231-avoiding permutations and a conjecture of Arratia.
+\emph{Adv. in Appl. Math.} 36 (2006), no.~2, 96--105. \doi{10.1016/j.aam.2005.05.007}.
+Question~1 follows the numbering of \arx{math/0502504v1}.
+\bibitem{APV} M. Albert, J. Pantone and V. Vatter. On the growth of merges and staircases of permutation classes. \emph{Rocky Mountain J. Math.} 49 (2019), 355--367. \doi{10.1216/rmj-2019-49-2-355}.
+\bibitem{Arr} R. Arratia. On the Stanley--Wilf conjecture for the number of permutations avoiding a given pattern. \emph{Electron. J. Combin.} 6
+(1999), \#N1. \doi{10.37236/1477}.
+\bibitem{AM} M. Atapour and N. Madras. Large Deviations and Ratio Limit Theorems for Pattern-Avoiding Permutations. \emph{Combin. Probab. Comput.} 23 (2014), 161--200. \doi{10.1017/S0963548313000576}.
+\bibitem{BM} J. Bell and M. Mishna. On the complexity of the cogrowth sequence. \emph{J. Comb. Algebra} 4 (2020), 73--85. \doi{10.4171/jca/39}. \arx{1805.08118v2}.
+\bibitem{Growth} A. Benenson. The growth rate of 1324-avoiding permutations lies between 11 and 12. Version 3, December 2026. \doi{10.5281/zenodo.25742008}.
+\bibitem{Grid} D. Bevan. Growth rates of permutation grid classes, tours on graphs, and the spectral radius. \emph{Trans. Amer. Math. Soc.} 367 (2015), 5863--5889. \doi{10.1090/S0002-9947-2015-06280-1}.
+\bibitem{Bev} D. Bevan. Permutations avoiding 1324 and patterns in {\L}ukasiewicz paths. \emph{J. London Math. Soc.} 92 (2015), 105--122. \doi{10.1112/jlms/jdv020}.
+\bibitem{BBEP} D. Bevan, R. Brignall, A. Elvey Price and J. Pantone. A structural characterisation of $\operatorname{Av}(1324)$ and new bounds on its
+growth rate. \emph{European J. Combin.} 88 (2020), 103115. \doi{10.1016/j.ejc.2020.103115}. \arx{1711.10325v3}.
+\bibitem{Bona97} M. B\'ona. Exact enumeration of 1342-avoiding permutations: a close link with labeled trees and planar maps. \emph{J. Combin.
+Theory Ser. A} 80 (1997), 257--272. \doi{10.1006/jcta.1997.2800}.
+\bibitem{Bose} C. J. Bose. Generalized baker's transformations.
+\emph{Ergodic Theory Dynam. Systems} 9 (1989), 1--17. \doi{10.1017/S0143385700004788}.
+\bibitem{CJS} A. Claesson, V. Jel\'inek and E. Steingr\'imsson. Upper bounds for the Stanley--Wilf limit of 1324 and other layered patterns. \emph{J. Combin. Theory Ser. A} 119 (2012), 1680--1691. \doi{10.1016/j.jcta.2012.05.006}.
+\bibitem{CGZ} A. R. Conway, A. J. Guttmann and P. Zinn-Justin. 1324-avoiding permutations revisited. \emph{Adv. in Appl. Math.} 96 (2018),
+312--333. \doi{10.1016/j.aam.2018.01.002}. \arx{1709.01248v2}.
+\bibitem{Fra} A. F. Franklín. Pattern avoiding permutations as walks. \arx{2512.19462v1}, 2025.
+\bibitem{Ges} I. M. Gessel. Symmetric functions and P-recursiveness. \emph{J. Combin. Theory Ser. A} 53 (1990), 257--285. \doi{10.1016/0097-3165(90)90060-A}.
+\bibitem{JoiningText} E. Glasner. \emph{Ergodic Theory via Joinings}. Mathematical Surveys and Monographs 101, American Mathematical Society, 2003. \doi{10.1090/surv/101}.
+\bibitem{Gu} Q. (Alex) Gu. The growth rate of 1324-avoiding permutations is between $32/3$ and $12.994$. Zenodo, 2026. \doi{10.5281/zenodo.25225813}.
+\bibitem{Keane} M. Keane. Strongly mixing $g$-measures.
+\emph{Invent. Math.} 16 (1972), 309--324. \doi{10.1007/BF01425715}.
+\bibitem{KKRW} R. Kenyon, D. Kr\'al', C. Radin and P. Winkler. Permutations with fixed pattern densities. \emph{Random Structures Algorithms} 56 (2020), 220--250. \doi{10.1002/rsa.20882}.
+\bibitem{EntropyText} F. Ledrappier and P. Walters. A relativised variational principle for continuous transformations. \emph{J. London Math. Soc.} (2) 16 (1977), 568--576. \doi{10.1112/jlms/s2-16.3.568}.
+\bibitem{MN} T. Mansour and C. Nassau. On Stanley-Wilf limit of the pattern 1324. \emph{Adv. Appl. Math.} 130 (2021), 102229. \doi{10.1016/j.aam.2021.102229}.
+\bibitem{MT} A. Marcus and G. Tardos. Excluded permutation matrices and the Stanley--Wilf conjecture. \emph{J. Combin. Theory Ser. A} 107 (2004),
+153--160. \doi{10.1016/j.jcta.2004.04.002}.
+\bibitem{Nor} C. C. Norton. A new lower bound for the growth rate of $\operatorname{Av}(1324)$. \arx{2608.20292v3}, 2026.
+\bibitem{Parry} {\raggedright W. Parry. Intrinsic Markov chains.
+\emph{Trans. Amer. Math. Soc.} 112 (1964), 55--66. \doi{10.1090/S0002-9947-1964-0161372-1}.\par}
+\bibitem{Regev} A. Regev. Asymptotic values for degrees associated with strips of Young diagrams. \emph{Adv. in Math.} 41 (1981), 115--136. \doi{10.1016/0001-8708(81)90012-8}.
+\bibitem{SW} Z. Stankova and J. West. A new class of Wilf-equivalent permutations. \emph{J. Algebraic Combin.} 15 (2002), 271--290.
+\doi{10.1023/A:1015016625432}. \arx{math/0103152v2}.
+\bibitem{Stan} R. P. Stanley. Increasing and decreasing subsequences and their variants. In \emph{Proceedings of the International Congress of Mathematicians (Madrid, 2006)}, Vol. I, 545--579. European Mathematical Society, Z\"urich, 2007. \doi{10.4171/022-1/21}. \arx{math/0512035v1}.
+\bibitem{WZ} R.-H. Wang and M. X. X. Zhong. $1324$-avoiding is not P-recursive. \arx{2612.45201v1}, 2026.
+\end{thebibliography}
+\end{document}
