@@ -139,6 +139,8 @@ We exported the full library with Lean 4.36.0. We ran the six checkers bundled w
 
 [Full verification commands and results](docs/verification.md)
 
+DigiCert and FreeTSA timestamped a list of SHA-256 digests of the release files on 30 December 2026. The list, the signatures and the commands that check them are in [timestamps](timestamps/README.md).
+
 ## Citation and licence
 
 To cite the paper or the library, see [`CITATION.cff`](CITATION.cff). The licence is Apache 2.0, see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE).
