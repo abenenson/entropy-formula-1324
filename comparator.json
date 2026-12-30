@@ -1,0 +1,14 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "EntropyFormula1324",
+  "theorem_names": [
+    "EntropyFormula.stationary_growth",
+    "EntropyFormula.integral_scores_eq_stationary_scores",
+    "EntropyFormula.attainedGrowth"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
