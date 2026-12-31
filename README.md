@@ -33,7 +33,7 @@ The paper also proves
 - that $L$ is the limit and the supremum of $\rho(N_m)^{1/m}$, where $\rho$ is the spectral radius and the matrix $N_m$ counts the legal joins of two forests on $m$ vertices each, with an explicit error bound (Corollary 17)
 - the error bound $0 \le L-a_n^{1/n} \le 345 n^{-1/4}$ for every $n \ge 1$
 
-The rate in the error bound is too slow for practical use. The paper does not improve the known bounds $11 \lt L \lt 12$, which are proved in [growth-1324](https://github.com/abenenson/growth-1324).
+The rate in the error bound is too slow for practical use. The paper does not improve the known bounds $11.359 \lt L \lt 11.97$, which are proved in [growth-1324](https://github.com/abenenson/growth-1324). The upper bound there starts from the entropy formula above.
 
 ## Read the statement in Lean
 
@@ -109,7 +109,7 @@ import EntropyFormula1324
 example : EntropyFormula1324.AttainedGrowth := EntropyFormula1324.attainedGrowth
 ```
 
-The library imports only `Growth1324.Statement` from [growth-1324 v1.1.0](https://doi.org/10.5281/zenodo.25758231), pinned by commit in [lakefile.toml](lakefile.toml). Both proofs use the same counting function `Growth1324.a`. The earlier project proves $11 \lt L \lt 12$. The entropy formula uses neither those bounds nor the tables needed to prove them.
+The library imports only `Growth1324.Statement` from [growth-1324 v1.1.0](https://doi.org/10.5281/zenodo.25758231), pinned by commit in [lakefile.toml](lakefile.toml). Both proofs use the same counting function `Growth1324.a`. That version proves $11 \lt L \lt 12$. The entropy formula uses neither those bounds nor the tables needed to prove them.
 
 ## Check it
 
